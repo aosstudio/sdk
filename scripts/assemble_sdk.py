@@ -8,7 +8,7 @@ import tarfile
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
-from inputs import Release, release
+from inputs import Release, package_name, release
 from sdk_feed import read_indexes, sha256
 
 XSI = "http://www.w3.org/2001/XMLSchema-instance"
@@ -77,7 +77,7 @@ def pack_file(info: tarfile.TarInfo) -> tarfile.TarInfo:
 def assemble(inputs: Path, output: Path) -> Path:
     lock = release()
     output.mkdir(parents=True, exist_ok=True)
-    name = f"aosstudio-sdk-{lock['series']}-linux-x86_64.tar.gz"
+    name = package_name(lock)
     with TemporaryDirectory(prefix=".assemble-", dir=output) as temporary:
         stage = Path(temporary)
         feed = stage / "feed"
