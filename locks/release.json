@@ -33,9 +33,9 @@
       ]
     },
     "cmdline-tools": {
-      "name": "aosstudio-cmdline-tools-24.0-linux-x86_64.zip",
-      "url": "https://github.com/aosstudio/cmdline-tools/releases/download/latest/aosstudio-cmdline-tools-24.0-linux-x86_64.zip",
-      "sha256": "fac0be6fec3b260ce24fe4c1b200f93c2003f191d02cfea51399c01d6979a84a",
+      "name": "aosstudio-cmdline-tools-nightly-24.0-x86_64-linux-gnu.zip",
+      "url": "https://github.com/aosstudio/cmdline-tools/releases/download/latest/aosstudio-cmdline-tools-nightly-24.0-x86_64-linux-gnu.zip",
+      "sha256": "861e8b648629e53313137ca768c95d699cd4169e93f2509cbd6c3d8a91525816",
       "package": "cmdline-tools;24.0",
       "revision": [
         24,
