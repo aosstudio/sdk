@@ -1,6 +1,6 @@
 # Build and install the SDK
 
-Run the commands from the repository root on Linux x86-64. Install Python 3.14, curl, make, unzip and Bubblewrap.
+Run the commands from the repository root on Linux x86-64 with glibc. Initialize the shared build code with `git submodule update --init`. Install Python 3.13 or newer, curl, make, unzip, util-linux and Bubblewrap. Bubblewrap needs permission to create a user namespace.
 
 ## Assemble
 
@@ -8,7 +8,7 @@ Run the commands from the repository root on Linux x86-64. Install Python 3.14, 
 make build
 ```
 
-The command fetches the exact assets in [the release lock](../locks/release.json), checks their SHA-256 digests, and packages the four SDK ZIPs with standard SDK Manager indexes. It writes the bundle to `out/dist/aosstudio-sdk-37.0-linux-x86_64.tar.gz`. The AOSStudio JDK and AGP, Gradle and locked Maven dependencies support verification and stay outside the SDK bundle.
+The command fetches the four SDK ZIPs in [the release lock](../locks/release.json), checks their SHA-256 digests, and packages them with standard SDK Manager indexes. It writes `out/dist/aosstudio-sdk-37.0-x86_64-linux-gnu.tar.gz`. The archive uses a fixed timestamp and fixed ownership and modes, while the component ZIPs retain their published bytes. The Nightly release names the bundle `aosstudio-sdk-nightly-37.0-x86_64-linux-gnu.tar.gz`.
 
 ## Install
 
@@ -17,7 +17,7 @@ Check the downloaded bundle against the SHA-256 digest shown by GitHub Releases.
 ```sh
 bundle=/path/to/extracted-bundle
 jdk=/path/to/extracted-jdk
-unzip "$bundle"/feed/aosstudio-cmdline-tools-*-linux-x86_64.zip -d /path/to/bootstrap
+unzip "$bundle"/feed/aosstudio-cmdline-tools-*.zip -d /path/to/bootstrap
 python3 scripts/install_sdk.py \
   --feed "$bundle/feed" \
   --jdk "$jdk" --manager /path/to/bootstrap/cmdline-tools \
@@ -32,9 +32,9 @@ The destination's parent must already exist. Append exact SDK package IDs to sel
 make verify
 ```
 
-Verification installs the just-assembled bundle into a fresh directory. It builds the Java, built-in Kotlin and external Kotlin samples twice offline and checks APK identity, v2 signing and pairwise reproducibility. The manifest and logs are under `out/verification`.
+Verification fetches the locked AOSStudio JDK, AGP, Gradle and Maven dependencies. It installs the just-assembled bundle into a fresh directory and then builds the Java, built-in Kotlin and external Kotlin samples twice offline. It checks APK identity, v2 signing and pairwise reproducibility. The manifest and logs are under `out/verification`.
 
-Pass `SDK_BUNDLE=/path/to/downloaded-bundle.tar.gz` to verify a published bundle after `make fetch`. Check its GitHub Release digest before verification. Choose a new `SDK_TEST_OUTPUT` directory for each run.
+Pass `SDK_BUNDLE=/path/to/downloaded-bundle.tar.gz` to verify a published bundle. Check its GitHub Release digest before verification. Choose a new `SDK_TEST_OUTPUT` directory for each run.
 
 ### Compare with an installed Google SDK
 

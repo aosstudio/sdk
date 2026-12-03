@@ -3,13 +3,14 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
-import subprocess
 import tarfile
 from tempfile import TemporaryDirectory
 from typing import TypedDict
 from zipfile import ZipFile
 
-from sdk_feed import rename_directory, sha256
+from build_common.fetch import fetch_verified, sha256_file
+
+from sdk_feed import rename_directory
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = ROOT / "locks/release.json"
@@ -45,55 +46,28 @@ def release() -> Release:
     return result
 
 
-def fetch(destination: Path, entry: Download) -> None:
-    digest = entry["sha256"]
-    if destination.is_file() and sha256(destination) == digest:
-        return
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix=".fetch-", dir=destination.parent) as temporary:
-        path = Path(temporary) / destination.name
-        subprocess.run(
-            [
-                "curl",
-                "--fail",
-                "--silent",
-                "--show-error",
-                "--location",
-                "--proto",
-                "=https",
-                "--proto-redir",
-                "=https",
-                "--retry",
-                "3",
-                "--connect-timeout",
-                "30",
-                "--header",
-                "Accept: application/octet-stream",
-                "--output",
-                str(path),
-                entry["url"],
-            ],
-            check=True,
-        )
-        if sha256(path) != digest:
-            raise ValueError(f"SHA-256 mismatch for {destination.name}")
-        path.replace(destination)
+def package_name(lock: Release) -> str:
+    return f"aosstudio-sdk-{lock['series']}-x86_64-linux-gnu.tar.gz"
 
 
 def fetch_all(downloads: list[tuple[Path, Download]]) -> None:
     with ThreadPoolExecutor(max_workers=8) as pool:
-        jobs = [pool.submit(fetch, path, entry) for path, entry in downloads]
+        jobs = [
+            pool.submit(fetch_verified, path, entry["url"], entry["sha256"])
+            for path, entry in downloads
+        ]
         for job in jobs:
             job.result()
 
 
 def unpack(input_file: Path, destination: Path, inner: str = ".") -> None:
-    digest = sha256(input_file)
+    digest = sha256_file(input_file)
     receipt = destination / ".archive-sha256"
-    if receipt.is_file() and receipt.read_text().strip() == digest:
+    if destination.is_symlink() or (destination.exists() and not receipt.is_file()):
+        raise FileExistsError(f"Expected a managed extracted input at {destination}")
+    replace = receipt.is_file()
+    if replace and receipt.read_text().strip() == digest:
         return
-    if destination.exists() or destination.is_symlink():
-        raise FileExistsError(f"Remove stale extracted input at {destination}")
     with TemporaryDirectory(prefix=".unpack-", dir=destination.parent) as temporary:
         work = Path(temporary)
         if input_file.name.endswith(".tar.gz"):
@@ -108,13 +82,21 @@ def unpack(input_file: Path, destination: Path, inner: str = ".") -> None:
                         (work / member.filename).chmod(mode)
         tree = work / inner
         (tree / receipt.name).write_text(digest + "\n")
-        rename_directory(tree, destination)
+        rename_directory(tree, destination, exchange=replace)
 
 
-def prepare(directory: Path) -> None:
+def prepare(directory: Path, *, packages_only: bool) -> None:
     components = release()["components"]
     files = {role: directory / entry["name"] for role, entry in components.items()}
-    fetch_all([(files[role], entry) for role, entry in components.items()])
+    fetch_all(
+        [
+            (files[role], entry)
+            for role, entry in components.items()
+            if not packages_only or "package" in entry
+        ]
+    )
+    if packages_only:
+        return
     records: dict[str, Download] = json.loads(VERIFICATION.read_text())
     maven = directory / "maven"
     maven.mkdir(exist_ok=True)
@@ -131,8 +113,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Fetch the locked SDK and verification inputs."
     )
-    parser.add_argument("--out", required=True, type=Path)
-    prepare(parser.parse_args().out)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--out", type=Path)
+    action.add_argument("--package-name", action="store_true")
+    parser.add_argument("--packages-only", action="store_true")
+    args = parser.parse_args()
+    if args.package_name:
+        print(package_name(release()))
+    else:
+        prepare(args.out, packages_only=args.packages_only)
 
 
 if __name__ == "__main__":
