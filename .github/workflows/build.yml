@@ -16,24 +16,21 @@ defaults:
     shell: bash
 
 jobs:
-  linux-x86_64:
+  assemble:
+    name: Assemble ${{ matrix.host }} SDK
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [x86_64-linux-gnu, x86_64-linux-musl, aarch64-linux-gnu, aarch64-linux-musl]
     runs-on: ubuntu-26.04
-    container:
-      image: docker.io/library/debian:trixie-slim@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d
-      # Bubblewrap creates its own namespaces and mounts a fresh /proc for verification.
-      options: >-
-        --security-opt seccomp=unconfined
-        --security-opt apparmor=unconfined
-        --security-opt systempaths=unconfined
-      volumes:
-        - /usr/local/lib/android/sdk:/opt/google-sdk:ro
-    outputs:
-      asset: ${{ steps.build.outputs.asset }}
+    container: docker.io/library/debian:trixie-slim@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d
+    env:
+      SDK_HOST: ${{ matrix.host }}
     steps:
       - name: Install host tools
         run: |
           apt-get update
-          apt-get install --yes --no-install-recommends bubblewrap ca-certificates curl git make python3 util-linux
+          apt-get install --yes --no-install-recommends ca-certificates curl git make python3 util-linux
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,6 +50,37 @@ jobs:
           archive: false
           if-no-files-found: error
 
+  verify:
+    name: Verify x86-64 glibc SDK and APKs
+    needs: assemble
+    runs-on: ubuntu-26.04
+    container:
+      image: docker.io/library/debian:trixie-slim@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d
+      # Bubblewrap creates its own namespaces and mounts a fresh /proc for verification.
+      options: >-
+        --security-opt seccomp=unconfined
+        --security-opt apparmor=unconfined
+        --security-opt systempaths=unconfined
+      volumes:
+        - /usr/local/lib/android/sdk:/opt/google-sdk:ro
+    steps:
+      - name: Install verification tools
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends bubblewrap ca-certificates curl git make python3 util-linux
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+
+      - name: Download the x86-64 glibc SDK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: aosstudio-sdk-*-x86_64-linux-gnu.tar.gz
+          path: out/dist
+          merge-multiple: true
+
       - name: Verify the SDK and sample APKs
         env:
           COMPARE_GOOGLE_SDK: ${{ inputs.compare_google_sdk }}
@@ -64,7 +92,7 @@ jobs:
           make verify "${args[@]}"
 
   publish:
-    needs: linux-x86_64
+    needs: [assemble, verify]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     permissions:
@@ -72,26 +100,27 @@ jobs:
     concurrency:
       group: nightly-release
     steps:
-      - name: Download build artifact
+      - name: Download SDK bundles
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ${{ needs.linux-x86_64.outputs.asset }}
+          pattern: aosstudio-sdk-*.tar.gz
           path: out/dist
+          merge-multiple: true
 
-      - name: Prepare Nightly asset
+      - name: Prepare Nightly assets
         id: nightly
-        env:
-          BUILD_ASSET: ${{ needs.linux-x86_64.outputs.asset }}
         run: |
-          asset="out/dist/$BUILD_ASSET"
-          nightly="out/dist/aosstudio-sdk-nightly-${BUILD_ASSET#aosstudio-sdk-}"
-          test -s "$asset"
-          mv -- "$asset" "$nightly"
-          printf 'asset=%s\n' "$nightly" >> "$GITHUB_OUTPUT"
+          shopt -s nullglob
+          assets=(out/dist/aosstudio-sdk-*.tar.gz)
+          test "${#assets[@]}" -eq 4
+          for asset in "${assets[@]}"; do
+            test -s "$asset"
+          done
+          printf '%s\n' 'assets<<EOF' "${assets[@]}" EOF >> "$GITHUB_OUTPUT"
 
       - name: Publish Nightly release
         uses: aosstudio/build-common/actions/publish-nightly@ab761ec845b8f3f53558e25462e55ee77c2f4505
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          assets: ${{ steps.nightly.outputs.asset }}
+          assets: ${{ steps.nightly.outputs.assets }}

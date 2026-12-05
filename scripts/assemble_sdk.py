@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 
 from inputs import Release, package_name, release
 from sdk_feed import read_indexes, sha256
+from sdk_runtime import HOST_ARCHES
 
 XSI = "http://www.w3.org/2001/XMLSchema-instance"
 GENERIC = "http://schemas.android.com/repository/android/generic/02"
@@ -17,6 +18,7 @@ GENERIC = "http://schemas.android.com/repository/android/generic/02"
 
 def write_indexes(feed: Path, lock: Release) -> None:
     ET.register_namespace("xsi", XSI)
+    host_arch = HOST_ARCHES[lock["host"].split("-", 1)[0]]
     for schema in (3, 4):
         namespace = (
             f"http://schemas.android.com/sdk/android/repo/repository2/{schema:02}"
@@ -60,7 +62,7 @@ def write_indexes(feed: Path, lock: Release) -> None:
             ET.SubElement(complete, "url").text = asset.name
             if not package.startswith("platforms;"):
                 ET.SubElement(archive, "host-os").text = "linux"
-                ET.SubElement(archive, "host-arch").text = "x64"
+                ET.SubElement(archive, "host-arch").text = host_arch
         ET.indent(root)
         ET.ElementTree(root).write(
             feed / f"repository2-{schema}.xml", encoding="utf-8", xml_declaration=True
@@ -89,7 +91,7 @@ def assemble(inputs: Path, output: Path) -> Path:
                 if sha256(asset) != entry["sha256"]:
                     raise ValueError(f"SHA-256 mismatch for {asset.name}")
         write_indexes(feed, lock)
-        read_indexes(feed, lock["default_packages"])
+        read_indexes(feed, lock["default_packages"], host=lock["host"])
 
         archive_path = stage / name
         with (

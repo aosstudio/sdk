@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import tarfile
 from tempfile import TemporaryDirectory
@@ -11,6 +12,7 @@ from zipfile import ZipFile
 from build_common.fetch import fetch_verified, sha256_file
 
 from sdk_feed import rename_directory
+from sdk_runtime import host_triplet
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = ROOT / "locks/release.json"
@@ -39,15 +41,31 @@ class Release(TypedDict):
     default_packages: list[str]
     platform: Platform
     components: dict[str, Component]
+    host: str
+    hosts: dict[str, dict[str, str]]
 
 
 def release() -> Release:
     result: Release = json.loads(RELEASE.read_text(encoding="utf-8"))
+    host = os.environ.get("SDK_HOST") or host_triplet()
+    if host not in result["hosts"]:
+        raise ValueError(f"Unsupported SDK target: {host}")
+    components = result["components"]
+    for role, digest in result["hosts"][host].items():
+        entry = components[role]
+        name = entry["name"].replace("x86_64-linux-gnu", host)
+        components[role] = {
+            **entry,
+            "name": name,
+            "url": entry["url"].rsplit("/", 1)[0] + "/" + name,
+            "sha256": digest,
+        }
+    result["host"] = host
     return result
 
 
 def package_name(lock: Release) -> str:
-    return f"aosstudio-sdk-{lock['series']}-x86_64-linux-gnu.tar.gz"
+    return f"aosstudio-sdk-{lock['series']}-{lock['host']}.tar.gz"
 
 
 def fetch_all(downloads: list[tuple[Path, Download]]) -> None:

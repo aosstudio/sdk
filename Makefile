@@ -5,6 +5,7 @@ SDK_BUNDLE ?= out/dist/$(shell $(PYTHON) scripts/inputs.py --package-name)
 BUILD_COMMON_PYTHON := $(abspath build-common/python)
 export PYTHONPATH := $(BUILD_COMMON_PYTHON)$(if $(PYTHONPATH),:$(PYTHONPATH))
 export PYTHONDONTWRITEBYTECODE := 1
+export SDK_HOST
 
 .PHONY: check fetch fetch-packages build verify package-name
 

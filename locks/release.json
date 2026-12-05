@@ -13,18 +13,18 @@
   },
   "components": {
     "sdk-platform": {
-      "name": "aosstudio-sdk-platform-nightly-37.0.zip",
-      "url": "https://github.com/aosstudio/sdk-platform/releases/download/latest/aosstudio-sdk-platform-nightly-37.0.zip",
-      "sha256": "23a3c732a5342f41620fd8f59b2634deddbea8726ee2f3e758dc5ac4f8dee6e0",
+      "name": "aosstudio-sdk-platform-37.0.zip",
+      "url": "https://github.com/aosstudio/sdk-platform/releases/download/latest/aosstudio-sdk-platform-37.0.zip",
+      "sha256": "0b3aa3cb26c1837432cda4fbdde4ce0ab785f95c358cb6eec8dafd0c16dbc554",
       "package": "platforms;android-37.0",
       "revision": [
         3
       ]
     },
     "build-tools": {
-      "name": "aosstudio-build-tools-nightly-36.0.0-x86_64-linux-gnu.zip",
-      "url": "https://github.com/aosstudio/build-tools/releases/download/latest/aosstudio-build-tools-nightly-36.0.0-x86_64-linux-gnu.zip",
-      "sha256": "f906aef92fdcd4ed7cfec1b252bee0e65068b705455d8c1130eb64d5fb4f7a83",
+      "name": "aosstudio-build-tools-36.0.0-x86_64-linux-gnu.zip",
+      "url": "https://github.com/aosstudio/build-tools/releases/download/latest/aosstudio-build-tools-36.0.0-x86_64-linux-gnu.zip",
+      "sha256": "4d3083812cb4ef3ad87fc28e2c4d3fd2ee0dff3dcaf59faf3e2cc67050a7633a",
       "package": "build-tools;36.0.0",
       "revision": [
         36,
@@ -33,9 +33,9 @@
       ]
     },
     "cmdline-tools": {
-      "name": "aosstudio-cmdline-tools-nightly-24.0-x86_64-linux-gnu.zip",
-      "url": "https://github.com/aosstudio/cmdline-tools/releases/download/latest/aosstudio-cmdline-tools-nightly-24.0-x86_64-linux-gnu.zip",
-      "sha256": "861e8b648629e53313137ca768c95d699cd4169e93f2509cbd6c3d8a91525816",
+      "name": "aosstudio-cmdline-tools-24.0-x86_64-linux-gnu.zip",
+      "url": "https://github.com/aosstudio/cmdline-tools/releases/download/latest/aosstudio-cmdline-tools-24.0-x86_64-linux-gnu.zip",
+      "sha256": "60e3b50f79f01ecf2cb2ccba1c619889ffeb0ead41ea52cf5b89138214e1afc7",
       "package": "cmdline-tools;24.0",
       "revision": [
         24,
@@ -43,9 +43,9 @@
       ]
     },
     "platform-tools": {
-      "name": "aosstudio-platform-tools-nightly-37.0.0-x86_64-linux-gnu.zip",
-      "url": "https://github.com/aosstudio/platform-tools/releases/download/latest/aosstudio-platform-tools-nightly-37.0.0-x86_64-linux-gnu.zip",
-      "sha256": "64150bc02a00eff71856eba073d70579a6bde6467074f5e4451f29fb5b89fe3c",
+      "name": "aosstudio-platform-tools-37.0.0-x86_64-linux-gnu.zip",
+      "url": "https://github.com/aosstudio/platform-tools/releases/download/latest/aosstudio-platform-tools-37.0.0-x86_64-linux-gnu.zip",
+      "sha256": "c7d0d6a74961fbebb7ca2ab5510cb21817f40b93e4099596a730896e4b9c7865",
       "package": "platform-tools",
       "revision": [
         37,
@@ -59,14 +59,35 @@
       "sha256": "2fdcd9dbbba6c80dfd9a96422ce6efefa6b84d2dfb04ff01e59e072872afe9d5"
     },
     "agp": {
-      "name": "aosstudio-agp-nightly-9.5.2-maven.tar.gz",
-      "url": "https://github.com/aosstudio/agp/releases/download/latest/aosstudio-agp-nightly-9.5.2-maven.tar.gz",
-      "sha256": "a3905ccab7d5a2d9607d0913a2565d3b7df976921941bb0f76fece0a45754051"
+      "name": "aosstudio-agp-9.5.2-maven.tar.gz",
+      "url": "https://github.com/aosstudio/agp/releases/download/latest/aosstudio-agp-9.5.2-maven.tar.gz",
+      "sha256": "faf54a77de143d64dd59fbfb72ccc5bf54f4ba6e627f9eaee677eac81c93e6c2"
     },
     "gradle": {
       "name": "gradle-9.6.0-bin.zip",
       "url": "https://downloads.gradle.org/distributions/gradle-9.6.0-bin.zip",
       "sha256": "bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01"
+    }
+  },
+  "hosts": {
+    "x86_64-linux-gnu": {},
+    "x86_64-linux-musl": {
+      "build-tools": "ac0d61c88ab8a582f84c809366b8c1d76c4fee5bdd7967c19fdaf45ff5f111c6",
+      "cmdline-tools": "c4d65e47c5b8bfec67e58e329d62e5e4533e02ca8b27ddd0a63aa2592d1af74a",
+      "platform-tools": "592d92ade2c0a224417484b6205d12b0ce9c92c03b6e08f986ac69b7d68e83c0",
+      "jdk": "d2f06e59ee47761a24f9b98681e7e9399ce3c4ba3f127754513621de2054c390"
+    },
+    "aarch64-linux-gnu": {
+      "build-tools": "2753453f4d76c758978bf6ed45f7f308fa21ab8674c124bd06787b1a0bcfed4c",
+      "cmdline-tools": "60e3b50f79f01ecf2cb2ccba1c619889ffeb0ead41ea52cf5b89138214e1afc7",
+      "platform-tools": "7fea1a5131482d20f037530efc4e1182b8820c65dbf273ff7a59e2c05d28c5c5",
+      "jdk": "6300d96560c3a2fccccc537feff4b252094cdf04df8b878c8ba65b6ca34f3961"
+    },
+    "aarch64-linux-musl": {
+      "build-tools": "d72b23656df1f65ad3dc6c4ebc8ca47ae6d20426aed2e9005697ac55195a04dd",
+      "cmdline-tools": "b2abf08b8b34c498f23bb3e2f8f64c9bccd24609733ef11f1904b2ea1edf4ba5",
+      "platform-tools": "fb0e07953ce0a8df2cf8cb230380b53646a08c2d48ddb3c4b8a6f504f3064ac3",
+      "jdk": "6f3ecf5f9afedcdf4e8e8e1c7ec3d854106102b8d18a5056b942770d10bf4e4c"
     }
   }
 }
