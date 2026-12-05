@@ -14,19 +14,22 @@ from zipfile import BadZipFile, ZipFile
 from inputs import RELEASE, release
 from install_sdk import default_packages
 from sdk_runtime import sandbox
-from sdk_feed import index_digests, sha256
+from sdk_feed import index_digests, sha256, stage_provider
 
 ROOT = Path(__file__).resolve().parents[1]
+INSTALLER = [sys.executable, str(ROOT / "scripts/install_sdk.py")]
 CERT_DIGEST = re.compile(
     r"^Signer #\d+ certificate SHA-256 digest: ([0-9a-f]{64})$", re.M
 )
 
 
-def run(command: list[str], log: Path) -> None:
+def run(command: list[str], log: Path, *, expected: int = 0) -> None:
     with log.open("xb") as stream:
         result = subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT)
-    if result.returncode:
-        raise ValueError(f"Command failed with status {result.returncode}, see {log}")
+    if result.returncode != expected:
+        raise ValueError(
+            f"Command returned {result.returncode}, expected {expected}. See {log}"
+        )
 
 
 def sample_apk(module: str) -> Path:
@@ -329,6 +332,42 @@ def compare_reference(
     print(report)
 
 
+def verify_repair(installer: list[str], feed: Path, sdk: Path) -> None:
+    output = sdk.parent
+    backup = output / "sdk-backup"
+    adb = sdk / "platform-tools/adb"
+    expected_adb = sha256(adb)
+    repair = [*installer, "--repair-backup", str(backup)]
+    with TemporaryDirectory(prefix=".corrupt-feed-", dir=output) as temporary:
+        corrupt_feed = Path(temporary)
+        stage_provider(feed, corrupt_feed, default_packages())
+        asset = next(iter(sorted(corrupt_feed.glob("*.zip"))))
+        with asset.open("r+b") as stream:
+            first = stream.read(1)
+            stream.seek(0)
+            stream.write(bytes([first[0] ^ 1]))
+        log = output / "corrupt-repair.log"
+        run([*repair, "--feed", str(corrupt_feed)], log, expected=1)
+        if f"Archive checksum differs from the SDK index: {asset.name}" not in (
+            log.read_text()
+        ):
+            raise ValueError(f"Expected a checksum rejection. See {log}")
+    if backup.exists() or sha256(adb) != expected_adb:
+        raise ValueError("Rejected repair modified the installed SDK")
+
+    adb.unlink()
+    run([*repair, "--feed", str(feed)], output / "repair.log")
+    if sha256(adb) != expected_adb:
+        raise ValueError("Repair did not restore ADB from the verified feed")
+
+    rollback = [*INSTALLER, "--destination", str(sdk), "--restore-backup", str(backup)]
+    run(rollback, output / "rollback.log")
+    if adb.exists() or sha256(backup / "platform-tools/adb") != expected_adb:
+        raise ValueError("Rollback did not restore the pre-repair SDK")
+    run(rollback, output / "restore-repaired.log")
+    shutil.rmtree(backup)
+
+
 def test_sdk(args: argparse.Namespace) -> Path:
     lock_digest = sha256(RELEASE)
     output: Path = args.out.parent.resolve(strict=True) / args.out.name
@@ -349,23 +388,34 @@ def test_sdk(args: argparse.Namespace) -> Path:
     output.mkdir()
     sdk = output / "sdk"
     indexes = index_digests(args.feed)
-    run(
-        [
-            sys.executable,
-            str(ROOT / "scripts/install_sdk.py"),
-            "--feed",
-            str(args.feed),
-            "--runtime" if args.runtime else "--jdk",
-            str(args.runtime or args.jdk),
-            "--manager",
-            str(args.manager),
-            "--destination",
-            str(sdk),
-        ],
-        output / "install.log",
-    )
+    installer = [
+        *INSTALLER,
+        "--runtime" if args.runtime else "--jdk",
+        str(args.runtime or args.jdk),
+        "--manager",
+        str(args.manager),
+        "--destination",
+        str(sdk),
+    ]
+    run([*installer, "--feed", str(args.feed)], output / "install.log")
+    verify_repair(installer, args.feed, sdk)
     if index_digests(args.feed) != indexes:
         raise ValueError("SDK indexes changed during installation")
+    command, _ = sandbox(args.runtime, args.jdk)
+    command.extend(["--setenv", "HOME", "/mnt", "--chdir", "/mnt"])
+    for tool, version_flag in (("adb", "version"), ("fastboot", "--version")):
+        run(
+            [
+                *command,
+                "--ro-bind",
+                str(sdk),
+                "/mnt/sdk",
+                "--",
+                f"/mnt/sdk/platform-tools/{tool}",
+                version_flag,
+            ],
+            output / f"{tool}-version.log",
+        )
     results = build_samples(args, sdk, output, args.gradle_cache, repeats=2)
 
     manifest = output / "manifest.json"

@@ -10,9 +10,14 @@ import stat
 from typing import TypedDict
 from xml.etree import ElementTree
 
+from sdk_runtime import HOST_ARCHES, host_triplet
+
 
 CHUNK_MANIFEST = "release-chunks.json"
 ZIP_NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._-]*\.zip")
+LINUX_ARCHIVE = re.compile(
+    r"-(?:(?P<host>(?:x86_64|aarch64)-linux-(?:gnu|musl))|linux-x86_64)\.zip$"
+)
 SHA256 = re.compile(r"[0-9a-f]{64}")
 REPOSITORY_INDEXES = ("repository2-3.xml", "repository2-4.xml")
 ADDONS_LIST = "addons_list-7.xml"
@@ -175,7 +180,11 @@ def index_digests(feed: Path) -> dict[str, str]:
     return {name: sha256(feed / name) for name in index_names(feed)}
 
 
-def read_indexes(feed: Path, packages: list[str]) -> dict[str, Archive]:
+def read_indexes(
+    feed: Path, packages: list[str], *, host: str | None = None
+) -> dict[str, Archive]:
+    host = host or host_triplet()
+    host_arch = HOST_ARCHES[host.split("-", 1)[0]]
     records: dict[str, Archive] = {}
 
     def read_index(index: str) -> set[str]:
@@ -194,10 +203,15 @@ def read_indexes(feed: Path, packages: list[str]) -> dict[str, Archive]:
                 asset_names.add(name)
                 if records.setdefault(name, record) != record:
                     raise ValueError(f"Conflicting archive checksums for {name}")
+                archive_host = LINUX_ARCHIVE.search(name)
                 if (
                     archive.findtext("host-os", "linux") == "linux"
-                    and archive.findtext("host-arch", "x64") == "x64"
+                    and archive.findtext("host-arch", host_arch) == host_arch
                     and archive.findtext("jvm-bits", "64") == "64"
+                    and (
+                        archive_host is None
+                        or (archive_host["host"] or "x86_64-linux-gnu") == host
+                    )
                 ):
                     available.add(path)
         if any(url.text not in asset_names for url in root.iter("url")):
@@ -220,7 +234,7 @@ def read_indexes(feed: Path, packages: list[str]) -> dict[str, Archive]:
         available = read_index(index) | images
         if missing := set(packages).difference(available):
             raise ValueError(
-                f"Missing packages in {index}: {', '.join(sorted(missing))}"
+                f"Missing packages for {host} in {index}: {', '.join(sorted(missing))}"
             )
     return records
 
