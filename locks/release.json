@@ -45,7 +45,7 @@
     "platform-tools": {
       "name": "aosstudio-platform-tools-37.0.0-x86_64-linux-gnu.zip",
       "url": "https://github.com/aosstudio/platform-tools/releases/download/latest/aosstudio-platform-tools-37.0.0-x86_64-linux-gnu.zip",
-      "sha256": "c7d0d6a74961fbebb7ca2ab5510cb21817f40b93e4099596a730896e4b9c7865",
+      "sha256": "d3762c8e44f486ab97e68979a681506edb9ef4945b56d7a01b7ef8be8661fb8b",
       "package": "platform-tools",
       "revision": [
         37,
@@ -74,19 +74,19 @@
     "x86_64-linux-musl": {
       "build-tools": "ac0d61c88ab8a582f84c809366b8c1d76c4fee5bdd7967c19fdaf45ff5f111c6",
       "cmdline-tools": "c4d65e47c5b8bfec67e58e329d62e5e4533e02ca8b27ddd0a63aa2592d1af74a",
-      "platform-tools": "592d92ade2c0a224417484b6205d12b0ce9c92c03b6e08f986ac69b7d68e83c0",
+      "platform-tools": "d16bbb8ca8726244656a1145f8beedc682f7f821edf0402442836d7ff538940a",
       "jdk": "648aed362b90889a60f52c9d33fbd2605d8d3eeaf931445bc3a53698aaa76f1c"
     },
     "aarch64-linux-gnu": {
       "build-tools": "2753453f4d76c758978bf6ed45f7f308fa21ab8674c124bd06787b1a0bcfed4c",
       "cmdline-tools": "60e3b50f79f01ecf2cb2ccba1c619889ffeb0ead41ea52cf5b89138214e1afc7",
-      "platform-tools": "7fea1a5131482d20f037530efc4e1182b8820c65dbf273ff7a59e2c05d28c5c5",
+      "platform-tools": "9fedecbceb82082ef6baa7417b5b8f93f6496cac83ddc743a73d5f9c80190509",
       "jdk": "3c3ad40acfc012b0d4ca32ab8701611b3413d741f557359e0f35db6f7de31674"
     },
     "aarch64-linux-musl": {
       "build-tools": "d72b23656df1f65ad3dc6c4ebc8ca47ae6d20426aed2e9005697ac55195a04dd",
       "cmdline-tools": "b2abf08b8b34c498f23bb3e2f8f64c9bccd24609733ef11f1904b2ea1edf4ba5",
-      "platform-tools": "fb0e07953ce0a8df2cf8cb230380b53646a08c2d48ddb3c4b8a6f504f3064ac3",
+      "platform-tools": "7c5362307bc2f24321708900112b5349f2956bba86b843db86e93343aa10a3b0",
       "jdk": "5100c0b332d43f4543383872d1bcd73fc8b0df9acfac2e50842bde85b5f90e77"
     }
   }
