@@ -119,7 +119,7 @@ jobs:
           printf '%s\n' 'assets<<EOF' "${assets[@]}" EOF >> "$GITHUB_OUTPUT"
 
       - name: Publish Nightly release
-        uses: aosstudio/build-common/actions/publish-nightly@ab761ec845b8f3f53558e25462e55ee77c2f4505
+        uses: aosstudio/build-common/actions/publish-nightly@4cfb827d910ae04fe88219c04544671c4f4bf7cb
         env:
           GH_TOKEN: ${{ github.token }}
         with:
