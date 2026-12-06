@@ -53,6 +53,9 @@ jobs:
   verify:
     name: Verify x86-64 glibc SDK and APKs
     needs: assemble
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-26.04
     container:
       image: docker.io/library/debian:trixie-slim@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d
@@ -73,6 +76,9 @@ jobs:
         with:
           persist-credentials: false
           submodules: true
+
+      - uses: ./build-common/actions/setup-oras
+        continue-on-error: true
 
       - name: Download the x86-64 glibc SDK
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
