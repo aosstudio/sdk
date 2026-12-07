@@ -7,16 +7,17 @@ from pathlib import Path
 import re
 import shutil
 import stat
+import sys
 from typing import TypedDict
 from xml.etree import ElementTree
 
-from sdk_runtime import HOST_ARCHES, host_triplet
+from sdk_runtime import host_triplet, repository_host
 
 
 CHUNK_MANIFEST = "release-chunks.json"
 ZIP_NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._-]*\.zip")
-LINUX_ARCHIVE = re.compile(
-    r"-(?:(?P<host>(?:x86_64|aarch64)-linux-(?:gnu|musl))|linux-x86_64)\.zip$"
+HOST_ARCHIVE = re.compile(
+    r"-(?:(?P<host>(?:x86_64|aarch64)-(?:linux-(?:gnu|musl)|macos))|linux-x86_64)\.zip$"
 )
 SHA256 = re.compile(r"[0-9a-f]{64}")
 REPOSITORY_INDEXES = ("repository2-3.xml", "repository2-4.xml")
@@ -70,12 +71,21 @@ def part_name(archive: str, number: int) -> str:
 def rename_directory(
     source: Path, destination: Path, *, exchange: bool = False
 ) -> None:
-    rename = CDLL(None, use_errno=True).renameat2
-    rename.argtypes = (c_int, c_char_p, c_int, c_char_p, c_uint)
-    rename.restype = c_int
-    at_fdcwd = -100
-    flags = 2 if exchange else 1  # RENAME_EXCHANGE or RENAME_NOREPLACE
-    if rename(at_fdcwd, os.fsencode(source), at_fdcwd, os.fsencode(destination), flags):
+    source_name, destination_name = os.fsencode(source), os.fsencode(destination)
+    if sys.platform == "darwin":
+        rename = CDLL(None, use_errno=True).renamex_np
+        rename.argtypes = (c_char_p, c_char_p, c_uint)
+        rename.restype = c_int
+        flags = 0x00000002 if exchange else 0x00000004  # RENAME_SWAP or RENAME_EXCL
+        result = rename(source_name, destination_name, flags)
+    else:
+        rename = CDLL(None, use_errno=True).renameat2
+        rename.argtypes = (c_int, c_char_p, c_int, c_char_p, c_uint)
+        rename.restype = c_int
+        at_fdcwd = -100
+        flags = 2 if exchange else 1  # RENAME_EXCHANGE or RENAME_NOREPLACE
+        result = rename(at_fdcwd, source_name, at_fdcwd, destination_name, flags)
+    if result:
         error = get_errno()
         raise OSError(error, os.strerror(error), str(destination))
 
@@ -184,7 +194,7 @@ def read_indexes(
     feed: Path, packages: list[str], *, host: str | None = None
 ) -> dict[str, Archive]:
     host = host or host_triplet()
-    host_arch = HOST_ARCHES[host.split("-", 1)[0]]
+    host_os, host_arch = repository_host(host)
     records: dict[str, Archive] = {}
 
     def read_index(index: str) -> set[str]:
@@ -203,9 +213,9 @@ def read_indexes(
                 asset_names.add(name)
                 if records.setdefault(name, record) != record:
                     raise ValueError(f"Conflicting archive checksums for {name}")
-                archive_host = LINUX_ARCHIVE.search(name)
+                archive_host = HOST_ARCHIVE.search(name)
                 if (
-                    archive.findtext("host-os", "linux") == "linux"
+                    archive.findtext("host-os", host_os) == host_os
                     and archive.findtext("host-arch", host_arch) == host_arch
                     and archive.findtext("jvm-bits", "64") == "64"
                     and (

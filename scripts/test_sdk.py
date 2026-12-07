@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -13,11 +14,14 @@ from zipfile import BadZipFile, ZipFile
 
 from inputs import RELEASE, release
 from install_sdk import default_packages
-from sdk_runtime import sandbox
+from sdk_runtime import Sandbox
 from sdk_feed import index_digests, sha256, stage_provider
 
 ROOT = Path(__file__).resolve().parents[1]
 INSTALLER = [sys.executable, str(ROOT / "scripts/install_sdk.py")]
+if sys.platform == "darwin":
+    # Keep the interpreter slice when spawning the installer under Rosetta.
+    INSTALLER[:0] = ["/usr/bin/arch", f"-{os.uname().machine}"]
 CERT_DIGEST = re.compile(
     r"^Signer #\d+ certificate SHA-256 digest: ([0-9a-f]{64})$", re.M
 )
@@ -27,6 +31,12 @@ def run(command: list[str], log: Path, *, expected: int = 0) -> None:
     with log.open("xb") as stream:
         result = subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT)
     if result.returncode != expected:
+        with log.open("rb") as stream:
+            stream.seek(max(0, log.stat().st_size - 8192))
+            print(
+                stream.read().decode("utf-8", errors="replace").rstrip(),
+                file=sys.stderr,
+            )
         raise ValueError(
             f"Command returned {result.returncode}, expected {expected}. See {log}"
         )
@@ -47,7 +57,6 @@ def build_samples(
     (build_tools_package,) = (
         package for package in default_packages() if package.startswith("build-tools;")
     )
-    build_tools = "/mnt/sdk/" + build_tools_package.replace(";", "/")
     target_sdk = release()["platform"]["api_level"]
     state = output / "state"
     (state / "home").mkdir(parents=True)
@@ -56,53 +65,41 @@ def build_samples(
         key_dir = state / "home/.android"
         key_dir.mkdir()
         shutil.copy2(debug_key, key_dir / "debug.keystore")
-    command, java_home = sandbox(args.runtime, args.jdk)
+    sandbox = Sandbox(args.runtime, args.jdk)
+    inputs = sandbox.bind(args.inputs, "/mnt/inputs")
+    gradle = sandbox.bind(args.gradle, "/mnt/gradle")
+    cache = sandbox.bind(gradle_cache, "/mnt/cache", writable=True)
+    sdk_root = sandbox.bind(sdk, "/mnt/sdk")
+    state_root = sandbox.bind(state, "/mnt/state", writable=True)
+    sandbox.bind(state / "tmp", "/tmp", writable=True)
+    build_tools = f"{sdk_root}/{build_tools_package.replace(';', '/')}"
+    home = f"{state_root}/home"
+    temp = f"{state_root}/tmp"
     environment = {
-        "JAVA_HOME": java_home,
-        "PATH": f"{java_home}/bin:/usr/bin:/bin",
-        "HOME": "/mnt/state/home",
-        "ANDROID_USER_HOME": "/mnt/state/home/.android",
-        "ANDROID_HOME": "/mnt/sdk",
-        "GRADLE_USER_HOME": "/mnt/cache",
-        "LC_ALL": "C.UTF-8",
+        "JAVA_HOME": sandbox.java_home,
+        "PATH": f"{sandbox.java_home}/bin:/usr/bin:/bin",
+        "HOME": home,
+        "ANDROID_USER_HOME": f"{home}/.android",
+        "ANDROID_HOME": sdk_root,
+        "AOSSTUDIO_MAVEN": inputs,
+        "GRADLE_USER_HOME": cache,
+        "LC_ALL": "en_US.UTF-8" if sys.platform == "darwin" else "C.UTF-8",
+        "TMPDIR": temp,
         "TZ": "UTC",
     }
-    isolated = [
-        *command,
-        "--ro-bind",
-        str(args.inputs),
-        "/mnt/inputs",
-        "--ro-bind",
-        str(args.gradle),
-        "/mnt/gradle",
-        "--bind",
-        str(gradle_cache),
-        "/mnt/cache",
-        "--ro-bind",
-        str(sdk),
-        "/mnt/sdk",
-        "--bind",
-        str(state),
-        "/mnt/state",
-        "--bind",
-        str(state / "tmp"),
-        "/tmp",
-    ]
     if args.native_libs:
-        isolated.extend(["--ro-bind", str(args.native_libs), "/mnt/native-libs"])
-        environment["LD_LIBRARY_PATH"] = "/mnt/native-libs"
-    for key, value in environment.items():
-        isolated.extend(["--setenv", key, value])
+        if sys.platform == "darwin":
+            raise ValueError("--native-libs requires Linux")
+        environment["LD_LIBRARY_PATH"] = sandbox.bind(
+            args.native_libs, "/mnt/native-libs"
+        )
     if args.reference_sdk is not None:
         run(
-            [
-                *isolated,
-                "--chdir",
-                "/mnt/state",
-                "--",
-                "/mnt/gradle/bin/gradle",
-                "--version",
-            ],
+            sandbox.command(
+                [f"{gradle}/bin/gradle", "--version"],
+                cwd=state_root,
+                env=environment,
+            ),
             output / "gradle-version.log",
         )
 
@@ -122,31 +119,27 @@ def build_samples(
                     ".gradle", ".kotlin", "build", "local.properties"
                 ),
             )
-            command = [
-                *isolated,
-                "--bind",
-                str(project),
-                "/mnt/project",
-                "--chdir",
-                "/mnt/project",
-                "--",
-            ]
+            project_root = sandbox.bind(project, "/mnt/project", writable=True)
             run(
-                [
-                    *command,
-                    "/mnt/gradle/bin/gradle",
-                    "--offline",
-                    "--no-daemon",
-                    "--no-build-cache",
-                    "--dependency-verification",
-                    "strict",
-                    "-Dorg.gradle.vfs.watch=false",
-                    "-Duser.home=/mnt/state/home",
-                    "-Djava.io.tmpdir=/mnt/state/tmp",
-                    f"-Pandroid.aapt2FromMavenOverride={build_tools}/aapt2",
-                    "-Pandroid.builder.sdkDownload=false",
-                    *(f":{module}:assembleDebug" for module in modules),
-                ],
+                sandbox.command(
+                    [
+                        f"{gradle}/bin/gradle",
+                        "--offline",
+                        "--no-daemon",
+                        "--no-build-cache",
+                        "--dependency-verification",
+                        "strict",
+                        "-Dorg.gradle.vfs.watch=false",
+                        f"-Duser.home={home}",
+                        f"-Djava.io.tmpdir={temp}",
+                        f"-Pandroid.aapt2FromMavenOverride={build_tools}/aapt2",
+                        "-Pandroid.builder.sdkDownload=false",
+                        *(f":{module}:assembleDebug" for module in modules),
+                    ],
+                    cwd=project_root,
+                    env=environment,
+                    allow_loopback=True,
+                ),
                 output / f"{job}.log",
             )
             for module in modules:
@@ -154,14 +147,17 @@ def build_samples(
                 apk = project / relative
                 verify_log = output / f"{job}-{module}-signature.log"
                 run(
-                    [
-                        *command,
-                        f"{build_tools}/apksigner",
-                        "verify",
-                        "--verbose",
-                        "--print-certs",
-                        f"/mnt/project/{relative}",
-                    ],
+                    sandbox.command(
+                        [
+                            f"{build_tools}/apksigner",
+                            "verify",
+                            "--verbose",
+                            "--print-certs",
+                            f"{project_root}/{relative}",
+                        ],
+                        cwd=project_root,
+                        env=environment,
+                    ),
                     verify_log,
                 )
                 if (
@@ -178,13 +174,16 @@ def build_samples(
                         raise ValueError(f"Expected a non-native Android app: {apk}")
                 badging = output / f"{job}-{module}-badging.log"
                 run(
-                    [
-                        *command,
-                        f"{build_tools}/aapt",
-                        "dump",
-                        "badging",
-                        f"/mnt/project/{relative}",
-                    ],
+                    sandbox.command(
+                        [
+                            f"{build_tools}/aapt",
+                            "dump",
+                            "badging",
+                            f"{project_root}/{relative}",
+                        ],
+                        cwd=project_root,
+                        env=environment,
+                    ),
                     badging,
                 )
                 expected_package = "demo." + module.replace("-", "")
@@ -378,12 +377,13 @@ def test_sdk(args: argparse.Namespace) -> Path:
         raise ValueError(
             "Place the output outside the input projects and reference SDK"
         )
-    for path in (output.parent, args.gradle_cache):
-        fs = subprocess.check_output(
-            ["findmnt", "-n", "-o", "FSTYPE", "--target", str(path)], text=True
-        ).strip()
-        if fs in {"tmpfs", "ramfs"}:
-            raise ValueError(f"Use a disk-backed build location: {path}")
+    if sys.platform == "linux":
+        for path in (output.parent, args.gradle_cache):
+            fs = subprocess.check_output(
+                ["findmnt", "-n", "-o", "FSTYPE", "--target", str(path)], text=True
+            ).strip()
+            if fs in {"tmpfs", "ramfs"}:
+                raise ValueError(f"Use a disk-backed build location: {path}")
 
     output.mkdir()
     sdk = output / "sdk"
@@ -401,19 +401,18 @@ def test_sdk(args: argparse.Namespace) -> Path:
     verify_repair(installer, args.feed, sdk)
     if index_digests(args.feed) != indexes:
         raise ValueError("SDK indexes changed during installation")
-    command, _ = sandbox(args.runtime, args.jdk)
-    command.extend(["--setenv", "HOME", "/mnt", "--chdir", "/mnt"])
+    sandbox = Sandbox(args.runtime, args.jdk)
+    sdk_root = sandbox.bind(sdk, "/mnt/sdk")
+    tools_home = output / "tools-home"
+    tools_home.mkdir()
+    home = sandbox.bind(tools_home, "/mnt/tools-home", writable=True)
     for tool, version_flag in (("adb", "version"), ("fastboot", "--version")):
         run(
-            [
-                *command,
-                "--ro-bind",
-                str(sdk),
-                "/mnt/sdk",
-                "--",
-                f"/mnt/sdk/platform-tools/{tool}",
-                version_flag,
-            ],
+            sandbox.command(
+                [f"{sdk_root}/platform-tools/{tool}", version_flag],
+                cwd=sdk_root,
+                env={"HOME": home, "PATH": "/usr/bin:/bin"},
+            ),
             output / f"{tool}-version.log",
         )
     results = build_samples(args, sdk, output, args.gradle_cache, repeats=2)

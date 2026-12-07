@@ -88,6 +88,18 @@
       "cmdline-tools": "b2abf08b8b34c498f23bb3e2f8f64c9bccd24609733ef11f1904b2ea1edf4ba5",
       "platform-tools": "7c5362307bc2f24321708900112b5349f2956bba86b843db86e93343aa10a3b0",
       "jdk": "5100c0b332d43f4543383872d1bcd73fc8b0df9acfac2e50842bde85b5f90e77"
+    },
+    "aarch64-macos": {
+      "build-tools": "4913d9e0828b5a7d7f4cff0805789a6e7864ae7f37f0d8eb44b97a1c904aaaee",
+      "cmdline-tools": "197cfde0edb70b41045ba2e873ab0526d015d6c7134f2c5050d43dd78a8629fa",
+      "platform-tools": "d4b413ec2ca69bcd7f01f59aa77842ea754d593ba373e2188fb05176fd97832a",
+      "jdk": "6bd79bb074ca98f9acaa8ce28e236ab238d03141b0bfceaa24954ebe12a3c00a"
+    },
+    "x86_64-macos": {
+      "build-tools": "eb55841728ad8d7ca19e6e9c9e947b10218afbf7ecb4dd2baa177b2a98d9b8ab",
+      "cmdline-tools": "197cfde0edb70b41045ba2e873ab0526d015d6c7134f2c5050d43dd78a8629fa",
+      "platform-tools": "8c341badbfac7256fa7d01c63fcfd0663ea50d9429d5858402970d5be5ccf55a",
+      "jdk": "c9b58db500fde2c9acf637f696cbff565e620788f6b11b061bde78f8704017a6"
     }
   }
 }
