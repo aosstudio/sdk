@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -18,6 +19,9 @@ from sdk_feed import index_digests, sha256, stage_provider
 
 ROOT = Path(__file__).resolve().parents[1]
 INSTALLER = [sys.executable, str(ROOT / "scripts/install_sdk.py")]
+if sys.platform == "darwin":
+    # Keep the interpreter slice when spawning the installer under Rosetta.
+    INSTALLER[:0] = ["/usr/bin/arch", f"-{os.uname().machine}"]
 CERT_DIGEST = re.compile(
     r"^Signer #\d+ certificate SHA-256 digest: ([0-9a-f]{64})$", re.M
 )

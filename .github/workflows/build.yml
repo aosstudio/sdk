@@ -138,10 +138,13 @@ jobs:
       - name: Verify the SDK and sample APKs
         env:
           SDK_TARGET: ${{ matrix.host }}
+          SDK_ARCH: ${{ matrix.architecture == 'x64' && 'x86_64' || matrix.architecture }}
         run: |
-          asset=$(make --no-print-directory package-name PYTHON=python)
+          printf -v python_cmd '%q ' /usr/bin/arch "-$SDK_ARCH" "$pythonLocation/bin/python"
+          asset=$(make --no-print-directory package-name PYTHON="$python_cmd")
           [[ $asset == *-"$SDK_TARGET".tar.gz ]]
-          make verify PYTHON=python
+          test -s "out/dist/$asset"
+          make verify SDK_HOST="$SDK_TARGET" SDK_BUNDLE="out/dist/$asset" PYTHON="$python_cmd"
 
   publish:
     needs: [assemble, verify, verify-macos]
