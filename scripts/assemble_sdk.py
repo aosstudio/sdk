@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 
 from inputs import Release, package_name, release
 from sdk_feed import read_indexes, sha256
-from sdk_runtime import HOST_ARCHES
+from sdk_runtime import repository_host
 
 XSI = "http://www.w3.org/2001/XMLSchema-instance"
 GENERIC = "http://schemas.android.com/repository/android/generic/02"
@@ -18,7 +18,7 @@ GENERIC = "http://schemas.android.com/repository/android/generic/02"
 
 def write_indexes(feed: Path, lock: Release) -> None:
     ET.register_namespace("xsi", XSI)
-    host_arch = HOST_ARCHES[lock["host"].split("-", 1)[0]]
+    host_os, host_arch = repository_host(lock["host"])
     for schema in (3, 4):
         namespace = (
             f"http://schemas.android.com/sdk/android/repo/repository2/{schema:02}"
@@ -61,7 +61,7 @@ def write_indexes(feed: Path, lock: Release) -> None:
             ET.SubElement(complete, "checksum", {"type": "sha1"}).text = digest
             ET.SubElement(complete, "url").text = asset.name
             if not package.startswith("platforms;"):
-                ET.SubElement(archive, "host-os").text = "linux"
+                ET.SubElement(archive, "host-os").text = host_os
                 ET.SubElement(archive, "host-arch").text = host_arch
         ET.indent(root)
         ET.ElementTree(root).write(

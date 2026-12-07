@@ -1,5 +1,7 @@
+import json
 import os
 from pathlib import Path
+import sys
 
 ROOTFS_JAVA_HOME = "/usr/lib/jvm/java-21-openjdk-amd64"
 HOST_ARCHES = {"x86_64": "x64", "aarch64": "aarch64"}
@@ -7,6 +9,9 @@ HOST_ARCHES = {"x86_64": "x64", "aarch64": "aarch64"}
 
 def host_triplet() -> str:
     host = os.uname()
+    if host.sysname == "Darwin" and host.machine in ("arm64", "x86_64"):
+        arch = "aarch64" if host.machine == "arm64" else host.machine
+        return f"{arch}-macos"
     if host.sysname != "Linux" or host.machine not in HOST_ARCHES:
         raise ValueError(f"Unsupported SDK host: {host.sysname} {host.machine}")
     try:
@@ -17,29 +22,122 @@ def host_triplet() -> str:
     return f"{host.machine}-linux-{libc}"
 
 
-def sandbox(runtime: Path | None, jdk: Path | None) -> tuple[list[str], str]:
-    command = [
-        "bwrap",
-        "--unshare-all",
-        "--die-with-parent",
-        "--new-session",
-        "--clearenv",
-    ]
-    if runtime is not None:
-        command.extend(["--ro-bind", str(runtime), "/"])
-        java_home = ROOTFS_JAVA_HOME
-    else:
-        if jdk is None:
-            raise ValueError("Specify --jdk or --runtime")
-        command.extend(["--ro-bind", "/usr", "/usr"])
-        for name in ("/bin", "/sbin", "/lib", "/lib64"):
-            if Path(name).is_symlink():
-                command.extend(["--symlink", str(Path(name).readlink()), name])
-            elif Path(name).is_dir():
-                command.extend(["--ro-bind", name, name])
-        command.extend(["--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache"])
-        java_home = "/mnt/jdk"
-    command.extend(["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/mnt"])
-    if runtime is None:
-        command.extend(["--ro-bind", str(jdk), java_home])
-    return command, java_home
+def repository_host(host: str) -> tuple[str, str]:
+    arch, system, *_ = host.split("-")
+    return ("macosx" if system == "macos" else system), HOST_ARCHES[arch]
+
+
+class Sandbox:
+    def __init__(self, runtime: Path | None, jdk: Path | None) -> None:
+        self.mounts: dict[str, tuple[Path, bool]] = {}
+        self.base: list[str] = []
+        if sys.platform == "darwin":
+            if runtime is not None or jdk is None:
+                raise ValueError("On macOS, specify an extracted JDK with --jdk")
+            self.java_home = self.bind(jdk, "/mnt/jdk")
+            return
+
+        self.base = [
+            "bwrap",
+            "--unshare-all",
+            "--die-with-parent",
+            "--new-session",
+            "--clearenv",
+        ]
+        if runtime is not None:
+            self.base.extend(["--ro-bind", str(runtime), "/"])
+            self.java_home = ROOTFS_JAVA_HOME
+        else:
+            if jdk is None:
+                raise ValueError("Specify --jdk or --runtime")
+            self.base.extend(["--ro-bind", "/usr", "/usr"])
+            for name in ("/bin", "/sbin", "/lib", "/lib64"):
+                if Path(name).is_symlink():
+                    self.base.extend(["--symlink", str(Path(name).readlink()), name])
+                elif Path(name).is_dir():
+                    self.base.extend(["--ro-bind", name, name])
+            self.base.extend(["--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache"])
+            self.java_home = self.bind(jdk, "/mnt/jdk")
+        self.base.extend(["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/mnt"])
+
+    def bind(self, source: Path, target: str, *, writable: bool = False) -> str:
+        self.mounts[target] = (source, writable)
+        return str(source) if sys.platform == "darwin" else target
+
+    def command(
+        self,
+        args: list[str],
+        *,
+        cwd: str,
+        env: dict[str, str],
+        allow_loopback: bool = False,
+    ) -> list[str]:
+        if sys.platform == "darwin":
+            read_only = (
+                "/System",
+                "/Library/Apple",
+                "/usr",
+                "/bin",
+                "/sbin",
+                "/dev",
+                "/private/etc",
+                "/private/var/db/timezone",
+            )
+            mounts = [(path.resolve(), write) for path, write in self.mounts.values()]
+            readable = (*read_only, *(str(path) for path, _ in mounts))
+            writable = [str(path) for path, write in mounts if write]
+            # getcwd walks parent directories even when only a mounted tree is readable.
+            ancestors = sorted(
+                {str(parent) for path, _ in mounts for parent in path.parents}
+            )
+            profile = [
+                "(version 1)",
+                "(allow default)",
+                "(deny network*)",
+                "(deny file-read-data)",
+                "(deny file-write*)",
+                *(
+                    f"(allow file-read-data (literal {json.dumps(path, ensure_ascii=False)}))"
+                    for path in ancestors
+                ),
+                '(allow file-write-data (literal "/dev/null"))',
+                *(
+                    f"(allow file-read-data (subpath {json.dumps(path, ensure_ascii=False)}))"
+                    for path in readable
+                ),
+                *(
+                    f"(allow file-write* (subpath {json.dumps(path, ensure_ascii=False)}))"
+                    for path in writable
+                ),
+            ]
+            if allow_loopback:
+                profile.extend(
+                    [
+                        '(allow network-bind network-inbound (local ip "localhost:*"))',
+                        '(allow network-outbound (remote ip "localhost:*"))',
+                    ]
+                )
+            return [
+                "/bin/sh",
+                "-c",
+                'cd "$1" && shift && exec "$@"',
+                "sdk-sandbox",
+                cwd,
+                "/usr/bin/env",
+                "-i",
+                *(f"{key}={value}" for key, value in env.items()),
+                "/usr/bin/sandbox-exec",
+                "-p",
+                "\n".join(profile),
+                *args,
+            ]
+
+        command = self.base.copy()
+        for target, (source, writable_mount) in self.mounts.items():
+            command.extend(
+                ["--bind" if writable_mount else "--ro-bind", str(source), target]
+            )
+        command.extend(["--chdir", cwd])
+        for key, value in env.items():
+            command.extend(["--setenv", key, value])
+        return [*command, "--", *args]

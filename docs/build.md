@@ -1,19 +1,19 @@
 # Build and install the SDK
 
-Run the commands from the repository root on Linux. Initialize the shared build code with `git submodule update --init`. Install Python 3.13 or newer, curl, make, unzip and util-linux. Installation and APK verification also use Bubblewrap with permission to create a user namespace.
+Run the commands from the repository root on Linux or macOS. Initialize the shared build code with `git submodule update --init`. Install Python 3.13 or newer, curl, make and unzip. Linux uses `flock` from util-linux and requires Bubblewrap with permission to create a user namespace for installation and APK verification. macOS uses the system `lockf` and `sandbox-exec`.
 
 ## Assemble
 
 ```sh
 make build
-make build SDK_HOST=aarch64-linux-musl
+make build SDK_HOST=x86_64-macos
 ```
 
-The default target matches the current machine. `SDK_HOST` selects `x86_64-linux-gnu`, `x86_64-linux-musl`, `aarch64-linux-gnu`, or `aarch64-linux-musl` for cross-assembly. The command fetches four locked SDK ZIPs, verifies their SHA-256 digests and writes `out/dist/aosstudio-sdk-37.0-<host>.tar.gz`. Each bundle has its own SDK Manager indexes and selects the corresponding native tools. The archive uses fixed timestamps, ownership and modes, while the component ZIPs retain their published bytes. Nightly publishes the same filenames. [Release lock](../locks/release.json)
+The default target matches the current machine. `SDK_HOST` selects `x86_64-linux-gnu`, `x86_64-linux-musl`, `aarch64-linux-gnu`, `aarch64-linux-musl`, `aarch64-macos`, or `x86_64-macos` for cross-assembly. The command fetches four locked SDK ZIPs, verifies their SHA-256 digests and writes `out/dist/aosstudio-sdk-37.0-<host>.tar.gz`. Each bundle has its own SDK Manager indexes and selects the corresponding native tools. The archive uses fixed timestamps, ownership and modes, while the component ZIPs retain their published bytes. Nightly publishes the same filenames. [Release lock](../locks/release.json)
 
 ## Install
 
-Choose the bundle and AOSStudio JDK that match your architecture and libc. Check the downloaded bundle against the SHA-256 digest shown by GitHub Releases, then extract it and the JDK. The installer checks each package against the size and checksum in its SDK Manager index.
+Choose the bundle and AOSStudio JDK that match your operating system and architecture, and your libc on Linux. Check the downloaded bundle against the SHA-256 digest shown by GitHub Releases, then extract it and the JDK. The installer checks each package against the size and checksum in its SDK Manager index.
 
 ```sh
 bundle=/path/to/extracted-bundle
@@ -25,7 +25,7 @@ python3 scripts/install_sdk.py \
   --destination /path/to/new-sdk
 ```
 
-The destination's parent must already exist. Append exact SDK package IDs to select packages, for example `'platforms;android-37.0'`. Run `python3 scripts/install_sdk.py --default-packages` to list the default IDs. Pass `--add` with an existing AOSStudio SDK path to install additional packages.
+The destination's parent must already exist. Repair, rollback, and `--add` require a filesystem that supports atomic directory swaps, such as APFS on macOS. Append exact SDK package IDs to select packages, for example `'platforms;android-37.0'`. Run `python3 scripts/install_sdk.py --default-packages` to list the default IDs. Pass `--add` with an existing AOSStudio SDK path to install additional packages.
 
 To repair an existing installation, add `--repair-backup /path/to/sdk-backup` to the install command. Choose a new backup directory next to the SDK. To roll back, run `python3 scripts/install_sdk.py --destination /path/to/sdk --restore-backup /path/to/sdk-backup`.
 
@@ -35,7 +35,7 @@ To repair an existing installation, add `--repair-backup /path/to/sdk-backup` to
 make verify
 ```
 
-Run verification on a machine matching the bundle. CI runs the full APK verification on Debian x86-64 glibc. Verification fetches the locked AOSStudio JDK, AGP, Gradle and Maven dependencies. It installs the bundle into a fresh SDK, checks that a corrupt archive leaves the installed SDK intact, and exercises repair and rollback. It runs ADB and Fastboot version checks, then builds the Java, built-in Kotlin and external Kotlin samples twice offline and checks APK identity, v2 signing and pairwise reproducibility. The manifest and logs are under `out/verification`.
+Run verification with Python and a JDK matching the bundle's architecture. CI runs the full APK verification on Debian x86-64 glibc and on both macOS architectures using the Xcode 27.2 runner. Intel verification on Apple Silicon uses Rosetta. Verification fetches the locked AOSStudio JDK, AGP, Gradle and Maven dependencies. It installs the bundle into a fresh SDK, checks that a corrupt archive leaves the installed SDK intact, and exercises repair and rollback. It runs ADB and Fastboot version checks, then builds the Java, built-in Kotlin and external Kotlin samples twice offline and checks APK identity, v2 signing and pairwise reproducibility. The manifest and logs are under `out/verification`.
 
 Pass `SDK_BUNDLE=/path/to/downloaded-bundle.tar.gz` to verify a published bundle. Check its GitHub Release digest before verification. Choose a new `SDK_TEST_OUTPUT` directory for each run.
 

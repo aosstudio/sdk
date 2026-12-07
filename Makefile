@@ -1,11 +1,16 @@
 PYTHON ?= python3
 INPUTS ?= out/release-inputs
 SDK_TEST_OUTPUT ?= out/verification
-SDK_BUNDLE ?= out/dist/$(shell $(PYTHON) scripts/inputs.py --package-name)
 BUILD_COMMON_PYTHON := $(abspath build-common/python)
 export PYTHONPATH := $(BUILD_COMMON_PYTHON)$(if $(PYTHONPATH),:$(PYTHONPATH))
 export PYTHONDONTWRITEBYTECODE := 1
 export SDK_HOST
+
+ifeq ($(shell uname -s),Darwin)
+FETCH_LOCK := lockf -k
+else
+FETCH_LOCK := flock
+endif
 
 .PHONY: check fetch fetch-packages build verify package-name
 
@@ -20,7 +25,7 @@ package-name:
 
 fetch fetch-packages:
 	mkdir -p "$(INPUTS)"
-	flock "$(INPUTS)/.fetch.lock" $(PYTHON) scripts/inputs.py --out "$(INPUTS)" \
+	$(FETCH_LOCK) "$(INPUTS)/.fetch.lock" $(PYTHON) scripts/inputs.py --out "$(INPUTS)" \
 	  $(if $(filter fetch-packages,$@),--packages-only)
 
 build: fetch-packages
@@ -28,7 +33,12 @@ build: fetch-packages
 
 verify: fetch
 	mkdir -p "$(dir $(SDK_TEST_OUTPUT))" "$(INPUTS)/gradle-cache"
-	$(PYTHON) scripts/test_sdk.py --bundle "$(SDK_BUNDLE)" --jdk "$(INPUTS)/jdk" \
+	bundle="$(SDK_BUNDLE)"; \
+	if [ -z "$$bundle" ]; then \
+	  asset=$$($(PYTHON) scripts/inputs.py --package-name) || exit; \
+	  bundle="out/dist/$$asset"; \
+	fi; \
+	$(PYTHON) scripts/test_sdk.py --bundle "$$bundle" --jdk "$(INPUTS)/jdk" \
 	  --manager "$(INPUTS)/manager" --gradle "$(INPUTS)/gradle" \
 	  --gradle-cache "$(INPUTS)/gradle-cache" --inputs "$(INPUTS)/maven" \
 	  --project examples/built-in --external-kotlin-project examples/external \

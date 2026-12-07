@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 from typing import NamedTuple
 from xml.etree import ElementTree
 
-from sdk_runtime import sandbox
+from sdk_runtime import Sandbox
 from sdk_feed import (
     SHA256,
     rename_directory,
@@ -59,42 +59,34 @@ def install_packages(
     state: Path,
     packages: list[str],
 ) -> None:
-    command, java_home = sandbox(runtime, jdk)
+    sandbox = Sandbox(runtime, jdk)
+    manager_root = sandbox.bind(manager, "/mnt/manager")
+    feed_root = sandbox.bind(feed, "/mnt/feed")
+    state_root = sandbox.bind(state, "/mnt/state", writable=True)
+    user = f"{state_root}/user"
+    temp = f"{state_root}/tmp"
     environment = {
-        "JAVA_HOME": java_home,
+        "JAVA_HOME": sandbox.java_home,
         "PATH": "/usr/bin:/bin",
+        "HOME": user,
         "LC_ALL": "C",
         "TZ": "UTC",
-        "ANDROID_USER_HOME": "/mnt/state/user",
-        "TMPDIR": "/mnt/state/tmp",
-        "JAVA_TOOL_OPTIONS": "-Duser.home=/mnt/state/user -Djava.io.tmpdir=/mnt/state/tmp",
-        "SDK_TEST_BASE_URL": "file:///mnt/feed/",
+        "ANDROID_USER_HOME": user,
+        "TMPDIR": temp,
+        "JAVA_TOOL_OPTIONS": f'-Duser.home="{user}" -Djava.io.tmpdir="{temp}"',
+        "SDK_TEST_BASE_URL": Path(feed_root).as_uri() + "/",
     }
     subprocess.run(
-        [
-            *command,
-            "--ro-bind",
-            str(manager),
-            "/mnt/manager",
-            "--ro-bind",
-            str(feed),
-            "/mnt/feed",
-            "--bind",
-            str(state),
-            "/mnt/state",
-            "--chdir",
-            "/mnt/state",
-            *(
-                arg
-                for key, value in environment.items()
-                for arg in ("--setenv", key, value)
-            ),
-            "--",
-            "/mnt/manager/bin/sdkmanager",
-            "--sdk_root=/mnt/state/sdk",
-            "--install",
-            *packages,
-        ],
+        sandbox.command(
+            [
+                f"{manager_root}/bin/sdkmanager",
+                f"--sdk_root={state_root}/sdk",
+                "--install",
+                *packages,
+            ],
+            cwd=state_root,
+            env=environment,
+        ),
         check=True,
     )
 

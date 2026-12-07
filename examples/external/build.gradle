@@ -4,7 +4,7 @@ buildscript {
             forRepository {
                 maven {
                     name = 'SourceBuiltAgp'
-                    url = uri('/mnt/inputs/agp')
+                    url = uri(new File(System.getenv('AOSSTUDIO_MAVEN'), 'agp'))
                 }
             }
             filter {
@@ -13,7 +13,7 @@ buildscript {
             }
         }
         maven {
-            url = uri('/mnt/inputs/dependencies')
+            url = uri(new File(System.getenv('AOSSTUDIO_MAVEN'), 'dependencies'))
             metadataSources {
                 gradleMetadata()
                 mavenPom()
@@ -35,7 +35,7 @@ subprojects {
 
     repositories {
         maven {
-            url = uri('/mnt/inputs/dependencies')
+            url = uri(new File(System.getenv('AOSSTUDIO_MAVEN'), 'dependencies'))
             metadataSources {
                 gradleMetadata()
                 mavenPom()
