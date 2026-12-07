@@ -31,6 +31,12 @@ def run(command: list[str], log: Path, *, expected: int = 0) -> None:
     with log.open("xb") as stream:
         result = subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT)
     if result.returncode != expected:
+        with log.open("rb") as stream:
+            stream.seek(max(0, log.stat().st_size - 8192))
+            print(
+                stream.read().decode("utf-8", errors="replace").rstrip(),
+                file=sys.stderr,
+            )
         raise ValueError(
             f"Command returned {result.returncode}, expected {expected}. See {log}"
         )
