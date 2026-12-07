@@ -62,7 +62,10 @@ def write_indexes(feed: Path, lock: Release) -> None:
             ET.SubElement(complete, "url").text = asset.name
             if not package.startswith("platforms;"):
                 ET.SubElement(archive, "host-os").text = host_os
-                ET.SubElement(archive, "host-arch").text = host_arch
+                # SDK Manager reports the physical ARM CPU under Rosetta.
+                # The installer enforces the Intel target via the archive filename.
+                if lock["host"] != "x86_64-macos":
+                    ET.SubElement(archive, "host-arch").text = host_arch
         ET.indent(root)
         ET.ElementTree(root).write(
             feed / f"repository2-{schema}.xml", encoding="utf-8", xml_declaration=True
