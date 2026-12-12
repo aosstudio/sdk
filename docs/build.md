@@ -1,6 +1,6 @@
 # Build and install the SDK
 
-Run the commands from the repository root on Linux or macOS. Initialize the shared build code with `git submodule update --init`. Install Python 3.13 or newer, curl, make and unzip. Linux uses `flock` from util-linux and requires Bubblewrap with permission to create a user namespace for installation and APK verification. macOS uses the system `lockf` and `sandbox-exec`.
+Run the commands from the repository root. Initialize the shared build code with `git submodule update --init`. Install Python 3.13 or newer, curl, make and unzip. Linux uses `flock` from util-linux and requires Bubblewrap with permission to create a user namespace for installation and APK verification. macOS uses the system `lockf` and `sandbox-exec`. On Windows, use a Bash environment that provides GNU Make and `flock`, and pass `PYTHON=python.exe` to Make.
 
 ## Assemble
 
@@ -9,7 +9,11 @@ make build
 make build SDK_HOST=x86_64-macos
 ```
 
-The default target matches the current machine. `SDK_HOST` selects `x86_64-linux-gnu`, `x86_64-linux-musl`, `aarch64-linux-gnu`, `aarch64-linux-musl`, `aarch64-macos`, or `x86_64-macos` for cross-assembly. The command fetches four locked SDK ZIPs, verifies their SHA-256 digests and writes `out/dist/aosstudio-sdk-37.0-<host>.tar.gz`. Each bundle has its own SDK Manager indexes and selects the corresponding native tools. The archive uses fixed timestamps, ownership and modes, while the component ZIPs retain their published bytes. Nightly publishes the same filenames. [Release lock](../locks/release.json)
+The default target matches the current machine. `SDK_HOST` selects `x86_64-linux-gnu`, `x86_64-linux-musl`, `aarch64-linux-gnu`, `aarch64-linux-musl`, `aarch64-macos`, `x86_64-macos`, `x86_64-windows`, or `aarch64-windows` for cross-assembly. The command fetches four locked SDK ZIPs, verifies their SHA-256 digests and writes `out/dist/aosstudio-sdk-37.0-<host>.tar.gz`. Each bundle has its own SDK Manager indexes and selects the corresponding native tools. The archive uses fixed timestamps, ownership and modes, while the component ZIPs retain their published bytes. Nightly publishes the same filenames. [Release lock](../locks/release.json)
+
+For offline assembly, put the four ZIPs matching the release lock in `out/release-inputs/` or pass `INPUTS=/path/to/inputs` to Make.
+
+In the GitHub Build workflow, select the target ABIs or choose **Build all supported targets**. The default is Linux x86-64 glibc. Assembly runs on Debian for every target. The workflow also verifies the selected Linux x86-64 glibc, macOS and Windows bundles on matching hosts. Builds on the default branch publish only the selected bundles to Nightly.
 
 ## Install
 
@@ -26,6 +30,8 @@ python3 scripts/install_sdk.py \
 ```
 
 The destination's parent must already exist. Repair, rollback, and `--add` require a filesystem that supports atomic directory swaps, such as APFS on macOS. Append exact SDK package IDs to select packages, for example `'platforms;android-37.0'`. Run `python3 scripts/install_sdk.py --default-packages` to list the default IDs. Pass `--add` with an existing AOSStudio SDK path to install additional packages.
+
+On Windows, use `Expand-Archive` to extract the Command-Line Tools ZIP and run `python.exe scripts/install_sdk.py` with the same arguments. Use a fresh SDK destination. The Windows verifier uses the matching JDK and tool launchers with an isolated working directory and Gradle's offline mode.
 
 To repair an existing installation, add `--repair-backup /path/to/sdk-backup` to the install command. Choose a new backup directory next to the SDK. To roll back, run `python3 scripts/install_sdk.py --destination /path/to/sdk --restore-backup /path/to/sdk-backup`.
 

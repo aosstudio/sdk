@@ -1,24 +1,23 @@
 import argparse
 from collections.abc import Iterator
 from contextlib import contextmanager
-from fcntl import LOCK_EX, flock
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import shutil
-import stat
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from typing import NamedTuple
 from xml.etree import ElementTree
 
-from sdk_runtime import Sandbox
+from sdk_runtime import SdkRuntime
 from sdk_feed import (
     SHA256,
     rename_directory,
+    open_regular_file,
     index_digests,
     stage_provider,
 )
@@ -32,11 +31,16 @@ REPAIR_CANDIDATE = ".aosstudio-repair-candidate"
 def lock_sdk_parent(destination: Path) -> Iterator[None]:
     lock = destination.parent / ".aosstudio-sdk.lock"
     # Keep the lock file so every invocation locks the same inode.
-    fd = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o660)
+    fd = open_regular_file(lock, os.O_WRONLY | os.O_CREAT)
     try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            raise ValueError(f"Expected a regular SDK lock file: {lock}")
-        flock(fd, LOCK_EX)
+        if sys.platform == "win32":
+            import msvcrt
+
+            msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
+        else:
+            from fcntl import LOCK_EX, flock
+
+            flock(fd, LOCK_EX)
         yield
     finally:
         os.close(fd)
@@ -59,7 +63,7 @@ def install_packages(
     state: Path,
     packages: list[str],
 ) -> None:
-    sandbox = Sandbox(runtime, jdk)
+    sandbox = SdkRuntime(runtime, jdk)
     manager_root = sandbox.bind(manager, "/mnt/manager")
     feed_root = sandbox.bind(feed, "/mnt/feed")
     state_root = sandbox.bind(state, "/mnt/state", writable=True)
@@ -76,17 +80,16 @@ def install_packages(
         "JAVA_TOOL_OPTIONS": f'-Duser.home="{user}" -Djava.io.tmpdir="{temp}"',
         "SDK_TEST_BASE_URL": Path(feed_root).as_uri() + "/",
     }
-    subprocess.run(
-        sandbox.command(
-            [
-                f"{manager_root}/bin/sdkmanager",
-                f"--sdk_root={state_root}/sdk",
-                "--install",
-                *packages,
-            ],
-            cwd=state_root,
-            env=environment,
-        ),
+    launcher = "sdkmanager.bat" if sys.platform == "win32" else "sdkmanager"
+    sandbox.run(
+        [
+            f"{manager_root}/bin/{launcher}",
+            f"--sdk_root={state_root}/sdk",
+            "--install",
+            *packages,
+        ],
+        cwd=state_root,
+        env=environment,
         check=True,
     )
 
@@ -148,6 +151,8 @@ def install(
     add_packages: bool = False,
     jdk: Path | None = None,
 ) -> Path:
+    if sys.platform == "win32" and (repair_backup is not None or add_packages):
+        raise ValueError("Use a fresh destination directory on Windows")
     destination = destination.parent.resolve(strict=True) / destination.name
     if repair_backup is not None:
         repair_backup = sibling_path(destination, repair_backup)
@@ -265,6 +270,8 @@ def validate_directory(path: Path) -> None:
 
 
 def restore(destination: Path, backup: Path) -> Path:
+    if sys.platform == "win32":
+        raise ValueError("Rollback requires atomic directory exchange")
     destination = destination.parent.resolve(strict=True) / destination.name
     backup = sibling_path(destination, backup)
     with lock_sdk_parent(destination):

@@ -3,8 +3,44 @@ name: Build
 on:
   workflow_dispatch:
     inputs:
+      all:
+        description: Build all supported targets
+        type: boolean
+        default: false
+      x86_64-linux-gnu:
+        description: Linux x86-64 with glibc
+        type: boolean
+        default: true
+      x86_64-linux-musl:
+        description: Linux x86-64 with musl
+        type: boolean
+        default: false
+      aarch64-linux-gnu:
+        description: Linux ARM64 with glibc
+        type: boolean
+        default: false
+      aarch64-linux-musl:
+        description: Linux ARM64 with musl
+        type: boolean
+        default: false
+      aarch64-macos:
+        description: macOS ARM64
+        type: boolean
+        default: false
+      x86_64-macos:
+        description: macOS x86-64
+        type: boolean
+        default: false
+      x86_64-windows:
+        description: Windows x64
+        type: boolean
+        default: false
+      aarch64-windows:
+        description: Windows ARM64
+        type: boolean
+        default: false
       compare_google_sdk:
-        description: Compare APKs with the matching Google SDK on the runner
+        description: Compare x86-64 glibc APKs with the matching Google SDK on the runner
         type: boolean
         default: false
 
@@ -16,18 +52,48 @@ defaults:
     shell: bash
 
 jobs:
+  plan:
+    runs-on: ubuntu-26.04
+    outputs:
+      hosts: ${{ steps.select.outputs.hosts }}
+      native: ${{ steps.select.outputs.native }}
+      count: ${{ steps.select.outputs.count }}
+    steps:
+      - name: Select SDK targets
+        id: select
+        env:
+          DISPATCH_INPUTS: ${{ toJSON(inputs) }}
+        run: |
+          hosts=$(jq -c '
+            .all as $all | del(.all, .compare_google_sdk)
+            | [to_entries[] | select($all or .value) | .key]
+            | if length == 0 then error("Select at least one SDK target") else . end
+          ' <<<"$DISPATCH_INPUTS")
+          if jq -e '.compare_google_sdk' <<<"$DISPATCH_INPUTS" >/dev/null &&
+              ! jq -e 'index("x86_64-linux-gnu")' <<<"$hosts" >/dev/null; then
+            echo 'Google SDK comparison requires Linux x86-64 with glibc' >&2
+            exit 1
+          fi
+          native=$(jq -c --argjson hosts "$hosts" '
+            [.[] | .host as $host | select($hosts | index($host))]
+          ' <<'JSON'
+          [
+            {"host":"aarch64-macos","os":"macos","runner":"xcode-27","architecture":"arm64"},
+            {"host":"x86_64-macos","os":"macos","runner":"xcode-27","architecture":"x64"},
+            {"host":"x86_64-windows","os":"windows","runner":"windows-2025-vs2026","architecture":"x64"},
+            {"host":"aarch64-windows","os":"windows","runner":"windows-11-vs2026-arm","architecture":"arm64"}
+          ]
+          JSON
+          )
+          printf 'hosts=%s\nnative=%s\ncount=%s\n' "$hosts" "$native" "$(jq length <<<"$hosts")" >> "$GITHUB_OUTPUT"
+
   assemble:
     name: Assemble ${{ matrix.host }} SDK
+    needs: plan
     strategy:
       fail-fast: false
       matrix:
-        host:
-          - x86_64-linux-gnu
-          - x86_64-linux-musl
-          - aarch64-linux-gnu
-          - aarch64-linux-musl
-          - aarch64-macos
-          - x86_64-macos
+        host: ${{ fromJSON(needs.plan.outputs.hosts) }}
     runs-on: ubuntu-26.04
     container: docker.io/library/debian:trixie-slim@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d
     env:
@@ -59,6 +125,7 @@ jobs:
   verify:
     name: Verify x86-64 glibc SDK and APKs
     needs: assemble
+    if: inputs.all || inputs.x86_64-linux-gnu
     permissions:
       contents: read
       packages: write
@@ -103,21 +170,29 @@ jobs:
           fi
           make verify "${args[@]}"
 
-  verify-macos:
+  verify-native:
     name: Verify ${{ matrix.host }} SDK and APKs
-    needs: assemble
+    needs: [plan, assemble]
+    if: needs.plan.outputs.native != '[]'
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - host: aarch64-macos
-            architecture: arm64
-          - host: x86_64-macos
-            architecture: x64
-    runs-on: xcode-27
+        include: ${{ fromJSON(needs.plan.outputs.native) }}
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: ${{ matrix.os == 'windows' && 'C:/msys64/usr/bin/bash.exe --login -eo pipefail "{0}"' || 'bash' }}
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DEVELOPER_DIR: ${{ matrix.os == 'macos' && '/Applications/Xcode_27.2.app/Contents/Developer' || '' }}
+      MSYSTEM: ${{ matrix.os == 'windows' && 'MSYS' || '' }}
+      CHERE_INVOKING: ${{ matrix.os == 'windows' && '1' || '' }}
+      MSYS2_PATH_TYPE: ${{ matrix.os == 'windows' && 'inherit' || '' }}
     steps:
+      - name: Preserve checkout line endings on Windows
+        if: matrix.os == 'windows'
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -128,27 +203,41 @@ jobs:
           python-version: '3.13'
           architecture: ${{ matrix.architecture }}
 
-      - name: Download the macOS SDK
+      - name: Download the SDK
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: aosstudio-sdk-*-${{ matrix.host }}.tar.gz
           path: out/dist
           merge-multiple: true
 
+      - name: Install Windows shell tools
+        if: matrix.os == 'windows'
+        shell: pwsh
+        run: |
+          $msys = 'C:\msys64\usr\bin\bash.exe'
+          & $msys -lc 'pacman -Syu --noconfirm'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $msys -lc 'pacman -Syu --needed --noconfirm make util-linux'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Verify the SDK and sample APKs
         env:
           SDK_TARGET: ${{ matrix.host }}
           SDK_ARCH: ${{ matrix.architecture == 'x64' && 'x86_64' || matrix.architecture }}
+          SDK_OS: ${{ matrix.os }}
         run: |
-          printf -v python_cmd '%q ' /usr/bin/arch "-$SDK_ARCH" "$pythonLocation/bin/python"
+          python_cmd=python.exe
+          if [[ $SDK_OS == macos ]]; then
+            printf -v python_cmd '%q ' /usr/bin/arch "-$SDK_ARCH" "$pythonLocation/bin/python"
+          fi
           asset=$(make --no-print-directory package-name PYTHON="$python_cmd")
           [[ $asset == *-"$SDK_TARGET".tar.gz ]]
           test -s "out/dist/$asset"
           make verify SDK_HOST="$SDK_TARGET" SDK_BUNDLE="out/dist/$asset" PYTHON="$python_cmd"
 
   publish:
-    needs: [assemble, verify, verify-macos]
-    if: github.ref == 'refs/heads/main'
+    needs: [plan, assemble, verify, verify-native]
+    if: ${{ !cancelled() && !failure() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-26.04
     permissions:
       contents: write
@@ -164,10 +253,12 @@ jobs:
 
       - name: Prepare Nightly assets
         id: nightly
+        env:
+          ASSET_COUNT: ${{ needs.plan.outputs.count }}
         run: |
           shopt -s nullglob
           assets=(out/dist/aosstudio-sdk-*.tar.gz)
-          test "${#assets[@]}" -eq 6
+          test "${#assets[@]}" -eq "$ASSET_COUNT"
           for asset in "${assets[@]}"; do
             test -s "$asset"
           done

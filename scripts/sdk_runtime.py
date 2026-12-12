@@ -1,13 +1,22 @@
 import json
 import os
 from pathlib import Path
+import platform
+import subprocess
 import sys
+from typing import BinaryIO
 
 ROOTFS_JAVA_HOME = "/usr/lib/jvm/java-21-openjdk-amd64"
 HOST_ARCHES = {"x86_64": "x64", "aarch64": "aarch64"}
 
 
 def host_triplet() -> str:
+    if sys.platform == "win32":
+        machine = os.environ.get("PROCESSOR_ARCHITEW6432", platform.machine())
+        arch = {"amd64": "x86_64", "arm64": "aarch64"}.get(machine.lower())
+        if arch is None:
+            raise ValueError(f"Unsupported Windows SDK host: {machine}")
+        return f"{arch}-windows"
     host = os.uname()
     if host.sysname == "Darwin" and host.machine in ("arm64", "x86_64"):
         arch = "aarch64" if host.machine == "arm64" else host.machine
@@ -27,13 +36,13 @@ def repository_host(host: str) -> tuple[str, str]:
     return ("macosx" if system == "macos" else system), HOST_ARCHES[arch]
 
 
-class Sandbox:
+class SdkRuntime:
     def __init__(self, runtime: Path | None, jdk: Path | None) -> None:
         self.mounts: dict[str, tuple[Path, bool]] = {}
         self.base: list[str] = []
-        if sys.platform == "darwin":
+        if sys.platform in ("darwin", "win32"):
             if runtime is not None or jdk is None:
-                raise ValueError("On macOS, specify an extracted JDK with --jdk")
+                raise ValueError("Specify an extracted JDK with --jdk")
             self.java_home = self.bind(jdk, "/mnt/jdk")
             return
 
@@ -62,7 +71,59 @@ class Sandbox:
 
     def bind(self, source: Path, target: str, *, writable: bool = False) -> str:
         self.mounts[target] = (source, writable)
-        return str(source) if sys.platform == "darwin" else target
+        return str(source) if sys.platform in ("darwin", "win32") else target
+
+    def run(
+        self,
+        args: list[str],
+        *,
+        cwd: str,
+        env: dict[str, str],
+        allow_loopback: bool = False,
+        stdout: BinaryIO | None = None,
+        check: bool = False,
+    ) -> subprocess.CompletedProcess[bytes]:
+        stderr = subprocess.STDOUT if stdout is not None else None
+        if sys.platform != "win32":
+            command = self.command(
+                args, cwd=cwd, env=env, allow_loopback=allow_loopback
+            )
+            return subprocess.run(command, stdout=stdout, stderr=stderr, check=check)
+
+        system_root = Path(os.environ["SystemRoot"])
+        shell = system_root / "System32/cmd.exe"
+        environment = {
+            **env,
+            "OS": "Windows_NT",
+            "SystemRoot": str(system_root),
+            "ComSpec": str(shell),
+            "SystemDrive": system_root.drive,
+            "PATH": os.pathsep.join(
+                (str(Path(self.java_home) / "bin"), str(shell.parent), str(system_root))
+            ),
+            "USERPROFILE": env["HOME"],
+        }
+        if temp := env.get("TMPDIR"):
+            environment.update(TEMP=temp, TMP=temp)
+        windows_command: list[str] | str = args
+        if args[0].lower().endswith(".bat"):
+            if any('"' in arg for arg in args):
+                raise ValueError("Windows batch arguments cannot contain double quotes")
+            # Expand each argument once inside quotes, including percent signs in paths.
+            variables = {
+                f"AOSSTUDIO_ARG_{index}": value for index, value in enumerate(args)
+            }
+            environment.update(variables)
+            arguments = " ".join(f'"%{name}%"' for name in variables)
+            windows_command = f'"{shell}" /d /v:off /s /c "{arguments}"'
+        return subprocess.run(
+            windows_command,
+            cwd=cwd,
+            env=environment,
+            stdout=stdout,
+            stderr=stderr,
+            check=check,
+        )
 
     def command(
         self,
