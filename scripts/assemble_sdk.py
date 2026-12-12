@@ -67,8 +67,8 @@ def write_indexes(feed: Path, lock: Release) -> None:
                 if lock["host"] != "x86_64-macos":
                     ET.SubElement(archive, "host-arch").text = host_arch
         ET.indent(root)
-        ET.ElementTree(root).write(
-            feed / f"repository2-{schema}.xml", encoding="utf-8", xml_declaration=True
+        (feed / f"repository2-{schema}.xml").write_bytes(
+            ET.tostring(root, encoding="utf-8", xml_declaration=True)
         )
 
 

@@ -17,7 +17,7 @@ from sdk_runtime import host_triplet, repository_host
 CHUNK_MANIFEST = "release-chunks.json"
 ZIP_NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._-]*\.zip")
 HOST_ARCHIVE = re.compile(
-    r"-(?:(?P<host>(?:x86_64|aarch64)-(?:linux-(?:gnu|musl)|macos))|linux-x86_64)\.zip$"
+    r"-(?:(?P<host>(?:x86_64|aarch64)-(?:linux-(?:gnu|musl)|macos|windows))|linux-x86_64)\.zip$"
 )
 SHA256 = re.compile(r"[0-9a-f]{64}")
 REPOSITORY_INDEXES = ("repository2-3.xml", "repository2-4.xml")
@@ -45,13 +45,30 @@ class ChunkedArchive(TypedDict):
     parts: list[Part]
 
 
+def open_regular_file(path: Path, flags: int, mode: int = 0o660) -> int:
+    before = None
+    if sys.platform == "win32":
+        if not flags & os.O_CREAT or path.exists() or path.is_symlink():
+            before = path.lstat()
+            if before.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                raise ValueError(f"Expected a regular file: {path}")
+    else:
+        flags |= os.O_NOFOLLOW | os.O_NONBLOCK
+    fd = os.open(path, flags, mode)
+    try:
+        opened = os.fstat(fd)
+        if not stat.S_ISREG(opened.st_mode) or (
+            before is not None and not os.path.samestat(before, opened)
+        ):
+            raise ValueError(f"Expected a regular file: {path}")
+    except BaseException:
+        os.close(fd)
+        raise
+    return fd
+
+
 def open_asset(source: Path) -> FileIO:
-    fd = os.open(source, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    stream = FileIO(fd, "rb")
-    if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
-        stream.close()
-        raise ValueError(f"Expected a regular file: {source}")
-    return stream
+    return FileIO(open_regular_file(source, os.O_RDONLY), "rb")
 
 
 def copy_asset(source: Path, destination: Path) -> None:
@@ -71,6 +88,11 @@ def part_name(archive: str, number: int) -> str:
 def rename_directory(
     source: Path, destination: Path, *, exchange: bool = False
 ) -> None:
+    if sys.platform == "win32":
+        if exchange:
+            raise OSError("Atomic directory exchange is unavailable on Windows")
+        source.rename(destination)
+        return
     source_name, destination_name = os.fsencode(source), os.fsencode(destination)
     if sys.platform == "darwin":
         rename = CDLL(None, use_errno=True).renamex_np

@@ -100,6 +100,18 @@
       "cmdline-tools": "197cfde0edb70b41045ba2e873ab0526d015d6c7134f2c5050d43dd78a8629fa",
       "platform-tools": "8c341badbfac7256fa7d01c63fcfd0663ea50d9429d5858402970d5be5ccf55a",
       "jdk": "c9b58db500fde2c9acf637f696cbff565e620788f6b11b061bde78f8704017a6"
+    },
+    "x86_64-windows": {
+      "build-tools": "bcd301911efc5251214c5dfe12cb496f879975b61c91d66d8c8941e01543236c",
+      "cmdline-tools": "fd879cdcdf9d75d39f44c3cbc0002739e107dba68bfe15fdafbd8dc3e7479967",
+      "platform-tools": "bad7308d3311607dabd594c157ea0097b0e60305ea3e0216645d27312db787c3",
+      "jdk": "c133bfda20fc64741e68fb74624b7d2beadb9d74577282aa1880caa190ae8727"
+    },
+    "aarch64-windows": {
+      "build-tools": "c15a006469fd4edce3bf4306346f8bff785801f5b6b1d8c9e353459905895862",
+      "cmdline-tools": "fd879cdcdf9d75d39f44c3cbc0002739e107dba68bfe15fdafbd8dc3e7479967",
+      "platform-tools": "e10b6aa08fb5dadb09da16ea7f8befb80e25a38717d9636db6bcf81959000dde",
+      "jdk": "86bf3a16ec536823198a32ed1b220241f8502d68056d08c04249b51f49e72621"
     }
   }
 }
