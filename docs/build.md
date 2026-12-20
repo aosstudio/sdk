@@ -54,3 +54,35 @@ make verify SDK_TEST_OUTPUT=out/reference-verification REFERENCE_SDK=/path/to/go
 ```
 
 The comparison records both SDK configurations, APK SHA-256 digests, ZIP entry differences, signing certificates and the application ID and API levels. A matching manifest identity and signing certificate are required. Archive-level and entry-level byte differences are reported.
+
+## Android Gradle Plugin
+
+The [AGP Maven ZIP](https://github.com/aosstudio/agp/releases) is shared by all hosts. Verify the published SHA-256 and pass the original ZIP to the feed generator. For example, to add AGP 9.5.3 to an existing SDK on Linux or macOS, run the following commands.
+
+```sh
+make agp-feed ARCHIVES="/path/to/aosstudio-agp-9.5.3-maven.zip"
+python3 scripts/install_sdk.py --add --feed out/agp-feed \
+  --jdk /path/to/jdk --manager /path/to/bootstrap/cmdline-tools \
+  --destination "$ANDROID_HOME" 'agp;9.5.3'
+```
+
+The installer adds the Maven repository under `agp/9.5.3/maven` and the [shell entry points](../README.md#use-aosstudio-agp-with-gradle) under `aosstudio`. To install multiple versions, include each ZIP in `ARCHIVES` and pass each package ID to the installer. For a fresh installation, including Windows, omit `--add` and use a new destination. The AGP feed alone supplies only the selected plugins and shell scripts.
+
+## Native packages
+
+CMake and the NDK are optional, independently versioned downloads. Obtain the ZIPs for the same SDK host and verify their published SHA-256 values. Create a local feed from one or more packages. The command checks the host, package revision and required contents. Choose a fresh output directory for each feed.
+
+```sh
+make native-feed ARCHIVES="/path/to/aosstudio-cmake-3.31.6-x86_64-linux-gnu.zip /path/to/aosstudio-ndk-28.2.13676358-x86_64-linux-gnu.zip"
+python3 scripts/install_sdk.py --add --feed out/native-feed \
+  --jdk /path/to/jdk --manager /path/to/bootstrap/cmdline-tools \
+  --destination "$ANDROID_HOME" 'cmake;3.31.6' 'ndk;28.2.13676358'
+```
+
+The example adds packages to an existing Linux SDK. To install just the selected tools into a fresh directory, omit `--add`. Windows requires a fresh directory. Each tool installs under its own version directory. Set `externalNativeBuild.cmake.version` to `3.31.6` to select that package with AGP 9.5.3.
+
+## Versioned SDK catalog
+
+Run `make catalog SDK_HOST=x86_64-linux-gnu FEED=out/catalog-gnu` with an authenticated GitHub CLI after the component repositories have published formal releases. Use a new output directory for each host and refresh. The command selects the highest AOSStudio build revision of each AGP, CMake and NDK version and checks the release size and SHA-256. Every host references the same AGP ZIP. The four base packages must match the SDK lock. Drafts, prereleases and the rolling Nightly are excluded.
+
+The generated repository XML files contain absolute version-tag URLs. The inventory records the selected assets and their SHA-256 digests. Keep the catalogs separate by host because the SDK XML host fields cannot distinguish Linux libc variants. Offline bundles continue to use local ZIP names and the original default package list.

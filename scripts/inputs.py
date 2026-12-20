@@ -26,6 +26,7 @@ class Download(TypedDict):
 
 class Component(Download, total=False):
     name: str
+    size: int
     package: str
     revision: list[int]
 

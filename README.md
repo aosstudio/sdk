@@ -8,14 +8,7 @@ Android is a trademark of Google LLC.
 
 ## Use AOSStudio AGP with Gradle
 
-Set `ANDROID_HOME` to your SDK directory. Copy this repository's [aosstudio](aosstudio) directory into the SDK root. Extract the [AOSStudio AGP release](https://github.com/aosstudio/agp/releases) matching your project's version so its Maven repository is at `$ANDROID_HOME/agp/<version>/maven`. For example, to install version 9.5.3 on Linux or macOS, run the following commands from the download directory.
-
-```sh
-mkdir -p "$ANDROID_HOME/agp/9.5.3"
-tar -xzf aosstudio-agp-9.5.3-maven.tar.gz -C "$ANDROID_HOME/agp/9.5.3" --strip-components=1
-```
-
-Run the command for your shell, then use your project's usual Gradle wrapper.
+For command-line builds, [install the AGP package](docs/build.md#android-gradle-plugin) matching your project. Set `ANDROID_HOME` to your SDK directory, run the command for your shell, then use your project's usual Gradle wrapper.
 
 | Shell | Command |
 | --- | --- |

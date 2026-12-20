@@ -1,0 +1,168 @@
+"""Prepare SDK Manager indexes for side-by-side AGP, CMake and NDK archives."""
+
+import argparse
+from itertools import chain
+import json
+from pathlib import Path
+import re
+import shutil
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+from assemble_sdk import write_indexes
+from inputs import Component, fetch_all, release
+from sdk_feed import read_indexes, sha256
+
+OPTIONAL = re.compile(r"aosstudio-(agp|cmake|ndk)-(\d+\.\d+\.\d+)-(.+)\.zip")
+
+
+def coordinates(name: str, host: str) -> tuple[str, str] | None:
+    match = OPTIONAL.fullmatch(name)
+    if not match or match[3] != ("maven" if match[1] == "agp" else host):
+        return None
+    return match[1], match[2]
+
+
+def component_package(path: Path, host: str) -> Component:
+    package = coordinates(path.name, host)
+    if not package:
+        raise ValueError(f"Expected an AGP, CMake or NDK ZIP for {host}: {path.name}")
+    tool, version = package
+    root = f"{path.stem}/" if tool == "agp" else f"{tool}-{version}/"
+    with ZipFile(path) as archive:
+        metadata = archive.read(root + "source.properties").decode()
+        if re.findall(r"^Pkg\.Revision\s*=\s*(\S+)", metadata, re.M) != [version]:
+            raise ValueError(f"Incorrect revision in {path.name}")
+        if tool == "agp":
+            maven = root + "maven/com/android/"
+            required = [
+                root + "LICENSE",
+                maven + f"application/com.android.application.gradle.plugin/{version}/"
+                f"com.android.application.gradle.plugin-{version}.pom",
+            ]
+            for module in ("gradle", "builder"):
+                stem = maven + f"tools/build/{module}/{version}/{module}-{version}"
+                required.extend(stem + suffix for suffix in (".jar", ".pom", ".module"))
+            for name in required:
+                if not archive.getinfo(name).file_size:
+                    raise ValueError(f"Empty entry in {path.name}: {name}")
+        elif tool == "cmake":
+            exe = ".exe" if host.endswith("-windows") else ""
+            for name in ("cmake", "ctest", "ninja"):
+                info = archive.getinfo(f"{root}bin/{name}{exe}")
+                if not info.file_size or (
+                    not exe and not (info.external_attr >> 16) & 0o111
+                ):
+                    raise ValueError(f"Missing executable in {path.name}: {name}")
+            share = root + "share/cmake-" + version.rsplit(".", 1)[0]
+            archive.getinfo(f"{share}/Modules/CMake.cmake")
+        else:
+            archive.getinfo(root + "build/cmake/android.toolchain.cmake")
+    return Component(
+        name=path.name,
+        url=path.resolve().as_uri(),
+        package=f"{tool};{version}",
+        revision=list(map(int, version.split("."))),
+        sha256=sha256(path),
+    )
+
+
+def local_feed(output: Path, archives: list[Path]) -> None:
+    lock = release()
+    components = lock["components"]
+    components.clear()
+    for archive in archives:
+        entry = component_package(archive, lock["host"])
+        package = entry["package"]
+        if package in components:
+            raise ValueError(f"Duplicate SDK package: {package}")
+        components[package] = entry
+        target = output / entry["name"]
+        shutil.copyfile(archive, target)
+        if sha256(target) != entry["sha256"]:
+            raise ValueError(f"Archive changed during staging: {archive}")
+    write_indexes(output, lock)
+    read_indexes(output, list(components), host=lock["host"])
+
+
+def catalog(output: Path, releases: Path, cache: Path) -> None:
+    """Select the newest tagged build of each supported package for one host."""
+    lock = release()
+    components = lock["components"]
+    base = {role: entry for role, entry in components.items() if "package" in entry}
+    selected: dict[str, Component] = {}
+    builds: dict[str, int] = {}
+    for repo in (*base, "ndk", "cmake", "agp"):
+        pages = json.loads((releases / f"{repo}.json").read_bytes())
+        for item in chain.from_iterable(pages):
+            tag = item["tag_name"]
+            version = re.fullmatch(r"v([0-9][A-Za-z0-9.+_-]*)-([1-9]\d*)", tag)
+            if not version or item["draft"] or item["prerelease"]:
+                continue
+            for asset in item["assets"]:
+                name = asset["name"]
+                if repo in base:
+                    if name != base[repo]["name"]:
+                        continue
+                else:
+                    package = coordinates(name, lock["host"])
+                    if not package or package[0] != repo:
+                        continue
+                    if package[1] != version[1]:
+                        raise ValueError(f"Inconsistent package tag: {tag}/{name}")
+                url = f"https://github.com/aosstudio/{repo}/releases/download/{tag}/{name}"
+                digest = asset.get("digest") or ""
+                size = asset.get("size")
+                if (
+                    asset["browser_download_url"] != url
+                    or not re.fullmatch("sha256:[0-9a-f]{64}", digest)
+                    or type(size) is not int
+                    or size <= 0
+                ):
+                    raise ValueError(f"Invalid release asset: {name}")
+                revision = int(version[2])
+                if revision > builds.get(name, 0):
+                    builds[name] = revision
+                    selected[name] = Component(
+                        name=name, url=url, sha256=digest[7:], size=size
+                    )
+    for entry in base.values():
+        name = entry["name"]
+        if name not in selected or selected[name]["sha256"] != entry["sha256"]:
+            raise ValueError(f"Missing tagged asset matching the SDK lock: {name}")
+    fetch_all([(cache / name, entry) for name, entry in selected.items()])
+    for name in sorted(selected):
+        if (cache / name).stat().st_size != selected[name]["size"]:
+            raise ValueError(f"Release asset size mismatch: {name}")
+        if coordinates(name, lock["host"]):
+            entry = component_package(cache / name, lock["host"])
+            components[entry["package"]] = entry
+    urls = {name: entry["url"] for name, entry in selected.items()}
+    write_indexes(output, lock, assets=cache, urls=urls)
+    (output / "inventory.json").write_text(
+        json.dumps(selected, indent=2, sort_keys=True) + "\n"
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--cache", type=Path, default=Path("out/catalog-inputs"))
+    sources = parser.add_mutually_exclusive_group(required=True)
+    sources.add_argument("--archives", type=Path, nargs="+")
+    sources.add_argument("--releases", type=Path)
+    args = parser.parse_args()
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    if args.out.exists():
+        raise FileExistsError(f"Choose a new output directory: {args.out}")
+    with TemporaryDirectory(dir=args.out.parent) as temporary:
+        work = Path(temporary)
+        if args.releases:
+            catalog(work, args.releases, args.cache)
+        else:
+            local_feed(work, args.archives)
+        work.rename(args.out)
+
+
+if __name__ == "__main__":
+    main()

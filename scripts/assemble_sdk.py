@@ -16,7 +16,13 @@ XSI = "http://www.w3.org/2001/XMLSchema-instance"
 GENERIC = "http://schemas.android.com/repository/android/generic/02"
 
 
-def write_indexes(feed: Path, lock: Release) -> None:
+def write_indexes(
+    feed: Path,
+    lock: Release,
+    *,
+    assets: Path | None = None,
+    urls: dict[str, str] | None = None,
+) -> None:
     ET.register_namespace("xsi", XSI)
     host_os, host_arch = repository_host(lock["host"])
     for schema in (3, 4):
@@ -54,13 +60,15 @@ def write_indexes(feed: Path, lock: Release) -> None:
             ET.SubElement(remote, "display-name").text = package
             archive = ET.SubElement(ET.SubElement(remote, "archives"), "archive")
             complete = ET.SubElement(archive, "complete")
-            asset = feed / entry["name"]
+            asset = (assets or feed) / entry["name"]
             ET.SubElement(complete, "size").text = str(asset.stat().st_size)
             with asset.open("rb") as stream:
                 digest = hashlib.file_digest(stream, "sha1").hexdigest()
             ET.SubElement(complete, "checksum", {"type": "sha1"}).text = digest
-            ET.SubElement(complete, "url").text = asset.name
-            if not package.startswith("platforms;"):
+            ET.SubElement(complete, "url").text = (
+                asset.name if urls is None else urls[asset.name]
+            )
+            if not package.startswith(("platforms;", "agp;")):
                 ET.SubElement(archive, "host-os").text = host_os
                 # SDK Manager reports the physical ARM CPU under Rosetta.
                 # The installer enforces the Intel target via the archive filename.
