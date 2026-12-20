@@ -83,6 +83,9 @@ plugins { id 'com.android.application' version '9.5.3' apply false }
 repositories { maven { url = uri('repo') } }
 def dep = dependencies.create('com.android.tools.build:builder:9.5.3')
 def jar = configurations.detachedConfiguration(dep).singleFile
-assert jar.toPath().startsWith(new File(System.getenv('ANDROID_HOME'), 'agp/9.5.3').toPath())
+assert jar.toPath().startsWith(new File(System.getProperty('aosstudio.sdk'), 'agp/9.5.3').toPath())
 GRADLE
-gradle --offline --no-daemon --console plain --configuration-cache help
+# Studio can inherit the activated shell while using a different SDK.
+ide_sdk=$ANDROID_HOME
+ANDROID_HOME="$work/other sdk" gradle --offline --no-daemon --console plain --configuration-cache \
+    --init-script "$ide_sdk/aosstudio/agp.init.gradle" -Daosstudio.sdk="$ide_sdk" help

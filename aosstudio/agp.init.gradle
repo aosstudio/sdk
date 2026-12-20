@@ -1,11 +1,13 @@
 // Use the SDK's Maven publications only for the AGP versions installed side by side.
-def sdk = System.getenv('ANDROID_HOME')
-if (!sdk) return
+def sdk = gradle.startParameter.systemPropertiesArgs['aosstudio.sdk'] ?: System.getenv('ANDROID_HOME')
+// An IDE launched from an activated shell can load this script twice.
+if (!sdk || gradle.ext.has('aosstudioAgpInstalled')) return
 
 def installs = new File(sdk, 'agp').listFiles()?.findAll {
     new File(it, 'maven').isDirectory()
 }
 if (!installs) return
+gradle.ext.aosstudioAgpInstalled = true
 
 def addAgp = { repositories ->
     installs.each { install ->
