@@ -151,7 +151,6 @@ def build_samples(
                     "-Dorg.gradle.vfs.watch=false",
                     f"-Duser.home={home}",
                     f"-Djava.io.tmpdir={temp}",
-                    f"-Pandroid.aapt2FromMavenOverride={build_tools}/aapt2{exe}",
                     "-Pandroid.builder.sdkDownload=false",
                     *(f":{module}:assembleDebug" for module in modules),
                 ],
