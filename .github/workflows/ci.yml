@@ -18,7 +18,43 @@ jobs:
           persist-credentials: false
           submodules: true
 
+      - name: Check shell scripts
+        run: |
+          shellcheck -s sh aosstudio/env.sh
+          shellcheck -x -P tests tests/gradle-env.sh
+
       - uses: ./build-common/actions/setup-python-lint
 
       - name: Check sources
         run: make check PYTHON=python
+
+      - name: Test Gradle repository selection
+        run: |
+          url=$(jq -r .components.gradle.url locks/release.json)
+          digest=$(jq -r .components.gradle.sha256 locks/release.json)
+          curl --proto '=https' --retry 3 -fsSL "$url" -o gradle.zip
+          echo "$digest  gradle.zip" | sha256sum --check
+          unzip -q gradle.zip
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          PATH="$JAVA_HOME/bin:$(realpath gradle-*/bin):$PATH" bash tests/gradle-env.sh
+
+  windows:
+    needs: check
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test Command Prompt and PowerShell activation
+        run: |
+          $env:ANDROID_HOME = Join-Path $env:RUNNER_TEMP 'Android SDK'
+          New-Item -ItemType Directory $env:ANDROID_HOME | Out-Null
+          Copy-Item -Recurse aosstudio $env:ANDROID_HOME
+          $expected = Join-Path $HOME '.gradle-aosstudio'
+          $script = Join-Path $expected 'init.d/agp.init.gradle'
+          $cmd = cmd /d /c 'call "%ANDROID_HOME%\aosstudio\env.cmd" && set GRADLE_USER_HOME'
+          if ($cmd -ne "GRADLE_USER_HOME=$expected" -or !(Test-Path $script)) { throw 'cmd activation failed' }
+          Remove-Item $script
+          & "$env:ANDROID_HOME\aosstudio\env.ps1"
+          if ($env:GRADLE_USER_HOME -ne $expected -or !(Test-Path $script)) { throw 'PowerShell activation failed' }

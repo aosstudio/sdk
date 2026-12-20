@@ -1,0 +1,48 @@
+// Use the SDK's Maven publications only for the AGP versions installed side by side.
+def sdk = gradle.startParameter.systemPropertiesArgs['aosstudio.sdk'] ?: System.getenv('ANDROID_HOME')
+// An IDE launched from an activated shell can load this script twice.
+if (!sdk || gradle.ext.has('aosstudioAgpInstalled')) return
+
+def installs = new File(sdk, 'agp').listFiles()?.findAll {
+    new File(it, 'maven').isDirectory()
+}
+if (!installs) return
+gradle.ext.aosstudioAgpInstalled = true
+
+def addAgp = { repositories ->
+    installs.each { install ->
+        def version = install.name
+        def repo = repositories.maven {
+            name = "AOSStudio AGP $version"
+            url = new File(install, 'maven').toURI()
+            content {
+                includeVersion('com.android.tools.build', 'gradle', version)
+                includeVersion('com.android.tools.build', 'builder', version)
+                includeVersionByRegex(/com\.android\..+/, /com\.android\..+\.gradle\.plugin/,
+                                      java.util.regex.Pattern.quote(version))
+            }
+        }
+        // Prefer installed artifacts even when the project declared Google Maven first.
+        repositories.remove(repo)
+        repositories.addFirst(repo)
+    }
+}
+
+gradle.settingsEvaluated { settings ->
+    def plugins = settings.pluginManagement.repositories
+    if (plugins.isEmpty()) plugins.gradlePluginPortal()
+    addAgp(plugins)
+    addAgp(settings.dependencyResolutionManagement.repositories)
+}
+
+// An empty buildscript must stay empty when plugin management uses exclusive content.
+// Likewise, creating project repositories can silently disable settings repositories.
+gradle.beforeProject { project ->
+    [project.buildscript.repositories, project.repositories].each { repositories ->
+        repositories.whenObjectAdded { first ->
+            if (repositories.size() == 1 && !first.name.startsWith('AOSStudio AGP ')) {
+                addAgp(repositories)
+            }
+        }
+    }
+}
