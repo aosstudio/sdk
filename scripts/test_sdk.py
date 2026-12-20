@@ -128,6 +128,8 @@ def build_samples(
         ("built-in", args.project, ("java-app", "kotlin-app")),
         ("external", args.external_kotlin_project, ("kotlin-app",)),
     ):
+        if mode == "built-in" and args.native_feed:
+            modules = (*modules, "jni-app")
         digests: dict[str, str] = {}
         for number in range(1, repeats + 1):
             job = f"{mode}-{number}"
@@ -139,6 +141,10 @@ def build_samples(
                     ".gradle", ".kotlin", "build", "local.properties"
                 ),
             )
+            if "jni-app" in modules:
+                shutil.copytree(ROOT / "examples/jni-app", project / "jni-app")
+                with (project / "settings.gradle").open("a") as settings:
+                    settings.write("\ninclude 'jni-app'\n")
             project_root = sandbox.bind(project, "/mnt/project", writable=True)
             run(
                 [
@@ -184,11 +190,16 @@ def build_samples(
                     raise ValueError(f"APK Signature Scheme v2 required: {apk}")
                 with ZipFile(apk) as archive:
                     entries = archive.namelist()
-                    if "classes.dex" not in entries or any(
-                        name.startswith("lib/") and name.endswith(".so")
+                    libraries = {
+                        name
                         for name in entries
-                    ):
-                        raise ValueError(f"Expected a non-native Android app: {apk}")
+                        if name.startswith("lib/") and name.endswith(".so")
+                    }
+                    expected_libs = (
+                        {"lib/x86_64/libgreeting.so"} if module == "jni-app" else set()
+                    )
+                    if "classes.dex" not in entries or libraries != expected_libs:
+                        raise ValueError(f"Unexpected APK contents: {apk}, {libraries}")
                 badging = output / f"{job}-{module}-badging.log"
                 run(
                     [aapt, "dump", "badging", f"{project_root}/{relative}"],
@@ -424,6 +435,18 @@ def test_sdk(args: argparse.Namespace) -> Path:
         verify_repair(installer, args.feed, sdk)
     if index_digests(args.feed) != indexes:
         raise ValueError("SDK indexes changed during installation")
+    if args.native_feed:
+        run(
+            [
+                *installer,
+                "--add",
+                "--feed",
+                str(args.native_feed),
+                "cmake;3.31.6",
+                "ndk;28.2.13676358",
+            ],
+            output / "install-native.log",
+        )
     sandbox = SdkRuntime(args.runtime, args.jdk)
     sdk_root = sandbox.bind(sdk, "/mnt/sdk")
     tools_home = output / "tools-home"
@@ -481,10 +504,15 @@ def main() -> int:
     java.add_argument("--jdk", type=Path)
     parser.add_argument("--native-libs", type=Path)
     parser.add_argument(
+        "--native-feed", type=Path, help="Also verify the Linux CMake JNI sample"
+    )
+    parser.add_argument(
         "--reference-sdk", type=Path, help="Installed Google SDK for APK comparison"
     )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if args.native_feed and (sys.platform != "linux" or args.reference_sdk):
+        parser.error("Use a separate Linux run for the CMake JNI sample")
     try:
         for name in (
             "runtime",

@@ -1,0 +1,14 @@
+android {
+    ndkVersion '28.2.13676358'
+    defaultConfig {
+        ndk {
+            abiFilters 'x86_64'
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path 'CMakeLists.txt'
+            version '3.31.6'
+        }
+    }
+}
