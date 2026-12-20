@@ -122,7 +122,7 @@ def prepare(directory: Path, *, packages_only: bool) -> None:
         [(maven / "dependencies" / name, record) for name, record in records.items()]
     )
     unpack(files["jdk"], directory / "jdk")
-    unpack(files["agp"], maven / "agp", "aosstudio-agp-9.5.2-maven/maven")
+    unpack(files["agp"], maven / "agp", f"{files['agp'].stem}/maven")
     unpack(files["gradle"], directory / "gradle", "gradle-9.6.0")
     unpack(files["cmdline-tools"], directory / "manager", "cmdline-tools")
 

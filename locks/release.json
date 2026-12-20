@@ -15,10 +15,10 @@
     "sdk-platform": {
       "name": "aosstudio-sdk-platform-37.0.zip",
       "url": "https://github.com/aosstudio/sdk-platform/releases/download/latest/aosstudio-sdk-platform-37.0.zip",
-      "sha256": "0b3aa3cb26c1837432cda4fbdde4ce0ab785f95c358cb6eec8dafd0c16dbc554",
+      "sha256": "b60e928a09126c9ebe9b3937c3e40a3b5b4d5f20d1d8cdef3e15bee8a58925a7",
       "package": "platforms;android-37.0",
       "revision": [
-        3
+        1
       ]
     },
     "build-tools": {
@@ -59,9 +59,9 @@
       "sha256": "8f00f0ccd3a0d5fa5374a9de12baf199b119b0228ae1370c38ffb36f0a789333"
     },
     "agp": {
-      "name": "aosstudio-agp-9.5.2-maven.tar.gz",
-      "url": "https://github.com/aosstudio/agp/releases/download/latest/aosstudio-agp-9.5.2-maven.tar.gz",
-      "sha256": "faf54a77de143d64dd59fbfb72ccc5bf54f4ba6e627f9eaee677eac81c93e6c2"
+      "name": "aosstudio-agp-9.5.3-maven.zip",
+      "url": "https://github.com/aosstudio/agp/releases/download/latest/aosstudio-agp-9.5.3-maven.zip",
+      "sha256": "15db756acb8439d21e89005cdae50de529adaabf8cd24151445a7c9eefe979fe"
     },
     "gradle": {
       "name": "gradle-9.6.0-bin.zip",

@@ -1,153 +1,153 @@
 {
-  "androidx/databinding/databinding-common/9.5.2/databinding-common-9.5.2.jar": {
+  "androidx/databinding/databinding-common/9.5.3/databinding-common-9.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "82816382a2a9dec4f0ab17c79cef08a9e4fe4b97d896ac20d7f215b6dd788b18",
-    "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-common/9.5.2/databinding-common-9.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-common/9.5.3/databinding-common-9.5.3.jar"
   },
-  "androidx/databinding/databinding-common/9.5.2/databinding-common-9.5.2.pom": {
+  "androidx/databinding/databinding-common/9.5.3/databinding-common-9.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "f15062b4199711e24398bdcf125a21c257cb80a0aafafc99a2aebf6d86c4e7a5",
-    "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-common/9.5.2/databinding-common-9.5.2.pom"
+    "sha256": "1c7008883b2cd1fcecaf7dc51ffdfa2c148547191198128e9f7d54ac24b4b4a6",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-common/9.5.3/databinding-common-9.5.3.pom"
   },
-  "androidx/databinding/databinding-compiler-common/9.5.2/databinding-compiler-common-9.5.2.jar": {
+  "androidx/databinding/databinding-compiler-common/9.5.3/databinding-compiler-common-9.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "9580ba6a63975fac400edfaaa3555e979015a79447fe268296d5183acae4d071",
-    "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-compiler-common/9.5.2/databinding-compiler-common-9.5.2.jar"
+    "sha256": "1dfb301cceafe99ca488c90f07763e0855e8ab462b4b378f78072082bd08ce21",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-compiler-common/9.5.3/databinding-compiler-common-9.5.3.jar"
   },
-  "androidx/databinding/databinding-compiler-common/9.5.2/databinding-compiler-common-9.5.2.pom": {
+  "androidx/databinding/databinding-compiler-common/9.5.3/databinding-compiler-common-9.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "2e91d7a146a90344126056531c070517983a903cb86d0a560dd5d89c63dee4a4",
-    "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-compiler-common/9.5.2/databinding-compiler-common-9.5.2.pom"
+    "sha256": "0dc23652b20b2a6bb29318ab99fbd3523d538c0327934c3895b57d7562524f61",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/databinding/databinding-compiler-common/9.5.3/databinding-compiler-common-9.5.3.pom"
   },
-  "com/android/databinding/baseLibrary/9.5.2/baseLibrary-9.5.2.jar": {
+  "com/android/databinding/baseLibrary/9.5.3/baseLibrary-9.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "96ba2a5f000846d317acdd90de6a7429701ac56573de2ccc8423d2ba40446fd9",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/databinding/baseLibrary/9.5.2/baseLibrary-9.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/databinding/baseLibrary/9.5.3/baseLibrary-9.5.3.jar"
   },
-  "com/android/databinding/baseLibrary/9.5.2/baseLibrary-9.5.2.pom": {
+  "com/android/databinding/baseLibrary/9.5.3/baseLibrary-9.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "26025c21683556320f8c0b0a3d0342763ae4bde32cc8be20ead736a1da151be1",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/databinding/baseLibrary/9.5.2/baseLibrary-9.5.2.pom"
+    "sha256": "937266edd81936681b4cfc3eb528662cc9e093a273b516ccb97a17d65a89dc1b",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/databinding/baseLibrary/9.5.3/baseLibrary-9.5.3.pom"
   },
-  "com/android/signflinger/9.5.2/signflinger-9.5.2.jar": {
+  "com/android/signflinger/9.5.3/signflinger-9.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "7d82126c9483b540173a65b0354fe27f067ec85c8e64676795873640a06b288d",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/signflinger/9.5.2/signflinger-9.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/signflinger/9.5.3/signflinger-9.5.3.jar"
   },
-  "com/android/signflinger/9.5.2/signflinger-9.5.2.pom": {
+  "com/android/signflinger/9.5.3/signflinger-9.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "b07322a67add60c61b4c1011544ebc0f114fdb8b7436e27614a8c9ca1a513589",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/signflinger/9.5.2/signflinger-9.5.2.pom"
+    "sha256": "1eaab399d208969dd1bfc220691cbc8d993ebf2034bf4d183e1f301b47f8247d",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/signflinger/9.5.3/signflinger-9.5.3.pom"
   },
-  "com/android/tools/analytics-library/crash/32.5.2/crash-32.5.2.jar": {
+  "com/android/tools/analytics-library/crash/32.5.3/crash-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "79c0e7d5332631bbad3c0058685e90270a4c2e307cb704d931fafc0d8fb03ad8",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/crash/32.5.2/crash-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/crash/32.5.3/crash-32.5.3.jar"
   },
-  "com/android/tools/analytics-library/crash/32.5.2/crash-32.5.2.pom": {
+  "com/android/tools/analytics-library/crash/32.5.3/crash-32.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "fef7e6df43587506bf491ba52d686fd0836f9155186be9836c7375b1a08309ad",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/crash/32.5.2/crash-32.5.2.pom"
+    "sha256": "dfc59a2f1525b83bca7287e3227a834c13308e879d4f37bb67ba3817b02c6c17",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/crash/32.5.3/crash-32.5.3.pom"
   },
-  "com/android/tools/analytics-library/protos/32.5.2/protos-32.5.2.jar": {
+  "com/android/tools/analytics-library/protos/32.5.3/protos-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "14f8d58007454b193ff189f3ac6743373e384db3b32659e9314dd68d92d17876",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/protos/32.5.2/protos-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/protos/32.5.3/protos-32.5.3.jar"
   },
-  "com/android/tools/analytics-library/protos/32.5.2/protos-32.5.2.pom": {
+  "com/android/tools/analytics-library/protos/32.5.3/protos-32.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "66a4a8ff0293bc9907b2948aba0e2060e870ffe594aa29c88b391f316e803bcd",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/protos/32.5.2/protos-32.5.2.pom"
+    "sha256": "c4bfef50e30c238cfa931d5b4c8c526c3f8bf8484f3e03447337bba8a70c9497",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/protos/32.5.3/protos-32.5.3.pom"
   },
-  "com/android/tools/analytics-library/shared/32.5.2/shared-32.5.2.jar": {
+  "com/android/tools/analytics-library/shared/32.5.3/shared-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "242df9109de08aeb36fbc77ab26db2ee46b9b022ac4ef53f1ab9cb08f7f4178e",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/shared/32.5.2/shared-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/shared/32.5.3/shared-32.5.3.jar"
   },
-  "com/android/tools/analytics-library/shared/32.5.2/shared-32.5.2.pom": {
+  "com/android/tools/analytics-library/shared/32.5.3/shared-32.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "ddda431273babfdee66273167135e3fb42cd78c064a4a2ae1779574405239eae",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/shared/32.5.2/shared-32.5.2.pom"
+    "sha256": "dd2b23b51151916c4c54870156674a7f4356eb38c532c2e0106079f19428494d",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/shared/32.5.3/shared-32.5.3.pom"
   },
-  "com/android/tools/analytics-library/tracker/32.5.2/tracker-32.5.2.jar": {
+  "com/android/tools/analytics-library/tracker/32.5.3/tracker-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "95920c769ad175cd10f534b76e959ce646628ddef4809d151c20fa20bd5a6aea",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/tracker/32.5.2/tracker-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/tracker/32.5.3/tracker-32.5.3.jar"
   },
-  "com/android/tools/analytics-library/tracker/32.5.2/tracker-32.5.2.pom": {
+  "com/android/tools/analytics-library/tracker/32.5.3/tracker-32.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "f2535a33b29d9ab001d0c9482558f163d835a964a47cb2c546baf84c6e25d73e",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/tracker/32.5.2/tracker-32.5.2.pom"
+    "sha256": "9c8f5c55fcc4b4f99a9646ced462398e48b86bb3423b44c74d2f1055851ca46c",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/analytics-library/tracker/32.5.3/tracker-32.5.3.pom"
   },
-  "com/android/tools/annotations/32.5.2/annotations-32.5.2.jar": {
+  "com/android/tools/annotations/32.5.3/annotations-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "c2c8afae90aa72cf1b94e345f793f47e4c46336f1ed5b0503afc61326035163a",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/annotations/32.5.2/annotations-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/annotations/32.5.3/annotations-32.5.3.jar"
   },
-  "com/android/tools/annotations/32.5.2/annotations-32.5.2.pom": {
+  "com/android/tools/annotations/32.5.3/annotations-32.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "01b3f81fe6c63702063cdb7754e654b87daf4a1188dc84663d59751bfcd4cf29",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/annotations/32.5.2/annotations-32.5.2.pom"
+    "sha256": "2e494cdfae7901767f7f2e9e7279691cd7ae81a3f4cd1659c70a468abe3be6c3",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/annotations/32.5.3/annotations-32.5.3.pom"
   },
-  "com/android/tools/build/aapt2-proto/9.5.2-16666295/aapt2-proto-9.5.2-16666295.jar": {
+  "com/android/tools/build/aapt2-proto/9.5.3-16666295/aapt2-proto-9.5.3-16666295.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "b1831a9100faeb46aa353bac5b144518baea6eb69162658969e22e629f5f8f54",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2-proto/9.5.2-16666295/aapt2-proto-9.5.2-16666295.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2-proto/9.5.3-16666295/aapt2-proto-9.5.3-16666295.jar"
   },
-  "com/android/tools/build/aapt2-proto/9.5.2-16666295/aapt2-proto-9.5.2-16666295.module": {
+  "com/android/tools/build/aapt2-proto/9.5.3-16666295/aapt2-proto-9.5.3-16666295.module": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "83d6308ffb301148a1e8b2322023e303b8cb8e0b2d36cb4763358a141a618b21",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2-proto/9.5.2-16666295/aapt2-proto-9.5.2-16666295.module"
+    "sha256": "904aa734a65ef9218f6577afb355d7bae8df70b825d603c1aa06624d7b2173b7",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2-proto/9.5.3-16666295/aapt2-proto-9.5.3-16666295.module"
   },
-  "com/android/tools/build/aaptcompiler/9.5.2/aaptcompiler-9.5.2.jar": {
+  "com/android/tools/build/aaptcompiler/9.5.3/aaptcompiler-9.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "03996df36082f10f1c71ee57fd753d45935bc9352e6295294b472adeffeb35c8",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aaptcompiler/9.5.2/aaptcompiler-9.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aaptcompiler/9.5.3/aaptcompiler-9.5.3.jar"
   },
-  "com/android/tools/build/aaptcompiler/9.5.2/aaptcompiler-9.5.2.module": {
+  "com/android/tools/build/aaptcompiler/9.5.3/aaptcompiler-9.5.3.module": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "8cca66a43631880c98da50e25f4db79b4e9760a7832133d0b517dfbe3602dca1",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aaptcompiler/9.5.2/aaptcompiler-9.5.2.module"
+    "sha256": "eb737effe604a0ee7a6c925a394b55ac365915947e18ca606d855d72cd2dcdf4",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/aaptcompiler/9.5.3/aaptcompiler-9.5.3.module"
   },
-  "com/android/tools/build/apksig/9.5.2/apksig-9.5.2.jar": {
+  "com/android/tools/build/apksig/9.5.3/apksig-9.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "7ae2e5980c77d853e3513074ee7c822bbdcdcde1668889d17faa7fe8bc8aa821",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apksig/9.5.2/apksig-9.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apksig/9.5.3/apksig-9.5.3.jar"
   },
-  "com/android/tools/build/apksig/9.5.2/apksig-9.5.2.pom": {
+  "com/android/tools/build/apksig/9.5.3/apksig-9.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "e97ac0b1bb08591464760835a5237f5feb775c5bc51d27f4595f3c0daae211b0",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apksig/9.5.2/apksig-9.5.2.pom"
+    "sha256": "9444236a37c919711d5c7b94961eefda7b8e9771cfb2a2354301142a8750c9cb",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apksig/9.5.3/apksig-9.5.3.pom"
   },
-  "com/android/tools/build/apkzlib/9.5.2/apkzlib-9.5.2.jar": {
+  "com/android/tools/build/apkzlib/9.5.3/apkzlib-9.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "667a2e9dfff56ebd2db44d87459d661858579e9e966365c7ef8f861db3d631b2",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apkzlib/9.5.2/apkzlib-9.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apkzlib/9.5.3/apkzlib-9.5.3.jar"
   },
-  "com/android/tools/build/apkzlib/9.5.2/apkzlib-9.5.2.pom": {
+  "com/android/tools/build/apkzlib/9.5.3/apkzlib-9.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "e3cc8397fab249bebe5291ebe8bd2855e6adb20b9c2ff1085ea7c5e875e933d2",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apkzlib/9.5.2/apkzlib-9.5.2.pom"
+    "sha256": "30c01e7d0cacbc15688427a0819db0971a03451ba17caf46851fc64710602ee7",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/apkzlib/9.5.3/apkzlib-9.5.3.pom"
   },
-  "com/android/tools/build/builder-model/9.5.2/builder-model-9.5.2.jar": {
+  "com/android/tools/build/builder-model/9.5.3/builder-model-9.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "587c0bf6b28b71b9d84c012f009b709742dc0ec8ffe7477da230e6e4077c53a3",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-model/9.5.2/builder-model-9.5.2.jar"
+    "sha256": "ae70ff71f3fd5f04779ab516d6107cc8d19c1e07c95cd437e3bc8e6a3aecdb5c",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-model/9.5.3/builder-model-9.5.3.jar"
   },
-  "com/android/tools/build/builder-model/9.5.2/builder-model-9.5.2.module": {
+  "com/android/tools/build/builder-model/9.5.3/builder-model-9.5.3.module": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "7af3d7d790f654933e1822612f1e1ab7e8165311466c33ff10e57a82270de9f5",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-model/9.5.2/builder-model-9.5.2.module"
+    "sha256": "5ea21e0dd11733943ac11970a36f169e52e48fe692201b214558c786087e9e74",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-model/9.5.3/builder-model-9.5.3.module"
   },
-  "com/android/tools/build/builder-test-api/9.5.2/builder-test-api-9.5.2.jar": {
+  "com/android/tools/build/builder-test-api/9.5.3/builder-test-api-9.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "3cdf0caf8b2a104eb6239d4ea3e95a6c20ba2e76fa0ad1134c8e93e7757bd432",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-test-api/9.5.2/builder-test-api-9.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-test-api/9.5.3/builder-test-api-9.5.3.jar"
   },
-  "com/android/tools/build/builder-test-api/9.5.2/builder-test-api-9.5.2.module": {
+  "com/android/tools/build/builder-test-api/9.5.3/builder-test-api-9.5.3.module": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "d609dba62acd69c8ea464ea0564a89a0d829d67227a12d23cfd8653720ae8579",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-test-api/9.5.2/builder-test-api-9.5.2.module"
+    "sha256": "af53d9718f6b8b7e325d0bc29b6cb30700e022afb6285954417000dc7f4a69a2",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder-test-api/9.5.3/builder-test-api-9.5.3.module"
   },
   "com/android/tools/build/bundletool/1.18.3/bundletool-1.18.3.jar": {
     "license": "The Apache Software License, Version 2.0",
@@ -159,35 +159,35 @@
     "sha256": "fa674b39b96cae98015f3850f366cfeb00fe6c7aea2d90b20c017b90e0996dae",
     "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/bundletool/1.18.3/bundletool-1.18.3.pom"
   },
-  "com/android/tools/build/gradle-api/9.5.2/gradle-api-9.5.2.jar": {
+  "com/android/tools/build/gradle-api/9.5.3/gradle-api-9.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "d9379e2a0b10f1e947b5fbb17266ea0d50c6a680056e46dddb44f72446692d11",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-api/9.5.2/gradle-api-9.5.2.jar"
+    "sha256": "1ead6b4c0d0f18947f06d5f08f1aedfda25f8ed96886d8d6670f303930d03ffd",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-api/9.5.3/gradle-api-9.5.3.jar"
   },
-  "com/android/tools/build/gradle-api/9.5.2/gradle-api-9.5.2.module": {
+  "com/android/tools/build/gradle-api/9.5.3/gradle-api-9.5.3.module": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "e7277d722183e071808330be380f0d2316278af5a388dfdc643a3c586a5a0cf9",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-api/9.5.2/gradle-api-9.5.2.module"
+    "sha256": "775f584b72265711537f08747f8dafb6f65b291c2ecbb9980fafab05938a2f55",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-api/9.5.3/gradle-api-9.5.3.module"
   },
-  "com/android/tools/build/gradle-common-api/9.5.2/gradle-common-api-9.5.2.jar": {
+  "com/android/tools/build/gradle-common-api/9.5.3/gradle-common-api-9.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "4d0ba07b257875ca6381316ff463a76feeaad6fb39d810ba27db6dfe890667a3",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-common-api/9.5.2/gradle-common-api-9.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-common-api/9.5.3/gradle-common-api-9.5.3.jar"
   },
-  "com/android/tools/build/gradle-common-api/9.5.2/gradle-common-api-9.5.2.module": {
+  "com/android/tools/build/gradle-common-api/9.5.3/gradle-common-api-9.5.3.module": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "7b0bd782650b444cca9356689cf218e1927ca4c9bbf83091d1c8d65f1fedf577",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-common-api/9.5.2/gradle-common-api-9.5.2.module"
+    "sha256": "1a0e579dd67919d6e1841c920e5349a814a68fb9b5318279ab8efe84a7a8af12",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-common-api/9.5.3/gradle-common-api-9.5.3.module"
   },
-  "com/android/tools/build/gradle-settings-api/9.5.2/gradle-settings-api-9.5.2.jar": {
+  "com/android/tools/build/gradle-settings-api/9.5.3/gradle-settings-api-9.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "22847e89f125294c301d51ee5b601bf541a4e0c53830cdcfea830046cdc62267",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-settings-api/9.5.2/gradle-settings-api-9.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-settings-api/9.5.3/gradle-settings-api-9.5.3.jar"
   },
-  "com/android/tools/build/gradle-settings-api/9.5.2/gradle-settings-api-9.5.2.module": {
+  "com/android/tools/build/gradle-settings-api/9.5.3/gradle-settings-api-9.5.3.module": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "3a021e987c997cc79f58e21e0b3aa343c3b592860629445b3532ec6a82ac91f6",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-settings-api/9.5.2/gradle-settings-api-9.5.2.module"
+    "sha256": "b6e5b767e7a586b408230db821485d94296cdc516e33415eaca876b57c7e125c",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle-settings-api/9.5.3/gradle-settings-api-9.5.3.module"
   },
   "com/android/tools/build/jetifier/jetifier-core/1.0.0-beta10/jetifier-core-1.0.0-beta10.jar": {
     "license": "The Apache Software License, Version 2.0",
@@ -209,125 +209,125 @@
     "sha256": "36c25576b19993df360170528cc62b7246c37776d6158154a67cdf8fc2d58e13",
     "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/jetifier/jetifier-processor/1.0.0-beta10/jetifier-processor-1.0.0-beta10.module"
   },
-  "com/android/tools/build/manifest-merger/32.5.2/manifest-merger-32.5.2.jar": {
+  "com/android/tools/build/manifest-merger/32.5.3/manifest-merger-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "d76a84a56e4dd1e5d29e3862a5a603a8d5b29e0f7f09f8e22ca5ee7811d9515d",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/manifest-merger/32.5.2/manifest-merger-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/manifest-merger/32.5.3/manifest-merger-32.5.3.jar"
   },
-  "com/android/tools/build/manifest-merger/32.5.2/manifest-merger-32.5.2.module": {
+  "com/android/tools/build/manifest-merger/32.5.3/manifest-merger-32.5.3.module": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "a593c576484fbd414e2a4b8bf0d4a3284463b08177536892f6476fe527f3e973",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/manifest-merger/32.5.2/manifest-merger-32.5.2.module"
+    "sha256": "ac4062cebf685202522c749440aa5df28dd56b5c7dc36d962095f9556250c16b",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/build/manifest-merger/32.5.3/manifest-merger-32.5.3.module"
   },
-  "com/android/tools/common/32.5.2/common-32.5.2.jar": {
+  "com/android/tools/common/32.5.3/common-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "5c585d32841678980392a05b42e8ffbc0ec26e7892ca212982f9e30f4a07a438",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/common/32.5.2/common-32.5.2.jar"
+    "sha256": "5afc610d5f939fd47204da82a45974c38c6c72ce697059c1418ec65077236aea",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/common/32.5.3/common-32.5.3.jar"
   },
-  "com/android/tools/common/32.5.2/common-32.5.2.pom": {
+  "com/android/tools/common/32.5.3/common-32.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "6a71325c5bf1313a7628a424a1880f43d87d567db142eec5b4ac954db7683db9",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/common/32.5.2/common-32.5.2.pom"
+    "sha256": "08a4b4e5d46bf02b69cb68cd7894657b54d2a00e3676903313295f9e4d47ef51",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/common/32.5.3/common-32.5.3.pom"
   },
-  "com/android/tools/ddms/ddmlib/32.5.2/ddmlib-32.5.2.jar": {
+  "com/android/tools/ddms/ddmlib/32.5.3/ddmlib-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "a816d5bb12077fcb320c949cf46956a83e68fbeb915581863b77f0f252271d65",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/ddms/ddmlib/32.5.2/ddmlib-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/ddms/ddmlib/32.5.3/ddmlib-32.5.3.jar"
   },
-  "com/android/tools/ddms/ddmlib/32.5.2/ddmlib-32.5.2.pom": {
+  "com/android/tools/ddms/ddmlib/32.5.3/ddmlib-32.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "5468d591617c848aa0f3d3e2be845267b7254f4fdfbb53ce1ca65642908e36fd",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/ddms/ddmlib/32.5.2/ddmlib-32.5.2.pom"
+    "sha256": "27a2c1b0a769419681a58f497e6aa9b657ef20eb91d64ffdea329809713b0828",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/ddms/ddmlib/32.5.3/ddmlib-32.5.3.pom"
   },
-  "com/android/tools/dvlib/32.5.2/dvlib-32.5.2.jar": {
+  "com/android/tools/dvlib/32.5.3/dvlib-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "ff910a7349bc7f22ed2601ee48ad27a6c5bd27b59f82c4610a12d0a4c468bf45",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/dvlib/32.5.2/dvlib-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/dvlib/32.5.3/dvlib-32.5.3.jar"
   },
-  "com/android/tools/dvlib/32.5.2/dvlib-32.5.2.pom": {
+  "com/android/tools/dvlib/32.5.3/dvlib-32.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "5d015ab6ad357b57ce3c989bae1b44bac58e1b91ed34b75fd41f69a99d29b52d",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/dvlib/32.5.2/dvlib-32.5.2.pom"
+    "sha256": "644989911d790980666347baaaaac1240d05f1d4e43148101c8ae8a12b6041b0",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/dvlib/32.5.3/dvlib-32.5.3.pom"
   },
-  "com/android/tools/layoutlib/layoutlib-api/32.5.2/layoutlib-api-32.5.2.jar": {
+  "com/android/tools/layoutlib/layoutlib-api/32.5.3/layoutlib-api-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "24d9d0877a956ebd6e586640147bc6bd52ce904f0e6ab740be0899271e354543",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib-api/32.5.2/layoutlib-api-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib-api/32.5.3/layoutlib-api-32.5.3.jar"
   },
-  "com/android/tools/layoutlib/layoutlib-api/32.5.2/layoutlib-api-32.5.2.pom": {
+  "com/android/tools/layoutlib/layoutlib-api/32.5.3/layoutlib-api-32.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "3caecc2fbdfaca49d7a14bd3ef6f5725edcab0c016dfee8f630a2f834cb98ab5",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib-api/32.5.2/layoutlib-api-32.5.2.pom"
+    "sha256": "a38f116cb90636ee756502fce66578e973959b350bea5f55ed09c1de1d77f516",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/layoutlib/layoutlib-api/32.5.3/layoutlib-api-32.5.3.pom"
   },
-  "com/android/tools/lint/lint-model/32.5.2/lint-model-32.5.2.jar": {
+  "com/android/tools/lint/lint-model/32.5.3/lint-model-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "81ac1f03f390f0aa8308d389a8bbe4238f9bd843ff705556f68564f6ee257cf1",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-model/32.5.2/lint-model-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-model/32.5.3/lint-model-32.5.3.jar"
   },
-  "com/android/tools/lint/lint-model/32.5.2/lint-model-32.5.2.pom": {
+  "com/android/tools/lint/lint-model/32.5.3/lint-model-32.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "245b44f0dceb5cea158a304743537afd0a4588ea7025fa875c15b52d830474c5",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-model/32.5.2/lint-model-32.5.2.pom"
+    "sha256": "2b5209a1e52266cc778251c1a7c7964f625c8a76d0fbdae5d0d0b530d79d9230",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-model/32.5.3/lint-model-32.5.3.pom"
   },
-  "com/android/tools/lint/lint-typedef-remover/32.5.2/lint-typedef-remover-32.5.2.jar": {
+  "com/android/tools/lint/lint-typedef-remover/32.5.3/lint-typedef-remover-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "e281e90a6ffc831800e64517be8f1b230a6367bec226f1b0ce1a80d4573deade",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-typedef-remover/32.5.2/lint-typedef-remover-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-typedef-remover/32.5.3/lint-typedef-remover-32.5.3.jar"
   },
-  "com/android/tools/lint/lint-typedef-remover/32.5.2/lint-typedef-remover-32.5.2.pom": {
+  "com/android/tools/lint/lint-typedef-remover/32.5.3/lint-typedef-remover-32.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "a46a934bd72565e4ab2d50243d805814a789bfdb9101e70156ee34a7f31ea7e3",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-typedef-remover/32.5.2/lint-typedef-remover-32.5.2.pom"
+    "sha256": "260d61f15142039a138cae66afc9a5baeebbbf6de8b9c8a4ae32b49bbc123b46",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/lint/lint-typedef-remover/32.5.3/lint-typedef-remover-32.5.3.pom"
   },
-  "com/android/tools/repository/32.5.2/repository-32.5.2.jar": {
+  "com/android/tools/repository/32.5.3/repository-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "fa476fc994561078ca07b2d22d720a98e58a6bbe4fb194e10018fef9f170523f",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/repository/32.5.2/repository-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/repository/32.5.3/repository-32.5.3.jar"
   },
-  "com/android/tools/repository/32.5.2/repository-32.5.2.pom": {
+  "com/android/tools/repository/32.5.3/repository-32.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "a078c83e68664425e0c0059bb95e0b81950849d81a96a8f31e53a42f07a6ba11",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/repository/32.5.2/repository-32.5.2.pom"
+    "sha256": "15adbc37b44da79096a47b310cf84c60b8b0b103b39264a1ea9d3ee299d47561",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/repository/32.5.3/repository-32.5.3.pom"
   },
-  "com/android/tools/sdk-common/32.5.2/sdk-common-32.5.2.jar": {
+  "com/android/tools/sdk-common/32.5.3/sdk-common-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "1c31ae4dad5fd22d6cabc938cbd24a4842c133cd2452f9daf8ca32489c909b09",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdk-common/32.5.2/sdk-common-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdk-common/32.5.3/sdk-common-32.5.3.jar"
   },
-  "com/android/tools/sdk-common/32.5.2/sdk-common-32.5.2.pom": {
+  "com/android/tools/sdk-common/32.5.3/sdk-common-32.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "1cfa7a20db8770312b099726a150cb6b23a84fcdfc46228bd3f535c0e922938d",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdk-common/32.5.2/sdk-common-32.5.2.pom"
+    "sha256": "be1e59fa6d91d4be7121f8e6f8734f3602071d0895fde8807b01297e58535076",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdk-common/32.5.3/sdk-common-32.5.3.pom"
   },
-  "com/android/tools/sdklib/32.5.2/sdklib-32.5.2.jar": {
+  "com/android/tools/sdklib/32.5.3/sdklib-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "49ecc5222ed52e365319135808932d7f279a221904aaec5ccfa75293734872d4",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdklib/32.5.2/sdklib-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdklib/32.5.3/sdklib-32.5.3.jar"
   },
-  "com/android/tools/sdklib/32.5.2/sdklib-32.5.2.pom": {
+  "com/android/tools/sdklib/32.5.3/sdklib-32.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "0e3cd56b8b7f00a64c3efe31a872a04a8a59efd7c92c991dcde89bb5895902c9",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdklib/32.5.2/sdklib-32.5.2.pom"
+    "sha256": "907ff157eda857d7f36032ba7f5cef24849095c14e46715c2c8c9243a2ff61a7",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/sdklib/32.5.3/sdklib-32.5.3.pom"
   },
-  "com/android/tools/utp/gradle-work-action-api/32.5.2/gradle-work-action-api-32.5.2.jar": {
+  "com/android/tools/utp/gradle-work-action-api/32.5.3/gradle-work-action-api-32.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "f49b686853141f58bf34651d492efccc4abac5de049abac1f99107b874723c20",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/gradle-work-action-api/32.5.2/gradle-work-action-api-32.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/gradle-work-action-api/32.5.3/gradle-work-action-api-32.5.3.jar"
   },
-  "com/android/tools/utp/gradle-work-action-api/32.5.2/gradle-work-action-api-32.5.2.module": {
+  "com/android/tools/utp/gradle-work-action-api/32.5.3/gradle-work-action-api-32.5.3.module": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "37c2209377daac2fa4410cde18f524964909d10ae68361f432e6e7900964dc09",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/gradle-work-action-api/32.5.2/gradle-work-action-api-32.5.2.module"
+    "sha256": "0bedc2947dae72ebdf8c0efa5346a03e467b8e1c79c6798e1fdcba1c7feca98d",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/tools/utp/gradle-work-action-api/32.5.3/gradle-work-action-api-32.5.3.module"
   },
-  "com/android/zipflinger/9.5.2/zipflinger-9.5.2.jar": {
+  "com/android/zipflinger/9.5.3/zipflinger-9.5.3.jar": {
     "license": "The Apache Software License, Version 2.0",
     "sha256": "0a1984d14cc8070f734ddcc5a947f122dfee364cdbe18595afb691aa803890e0",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/9.5.2/zipflinger-9.5.2.jar"
+    "url": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/9.5.3/zipflinger-9.5.3.jar"
   },
-  "com/android/zipflinger/9.5.2/zipflinger-9.5.2.pom": {
+  "com/android/zipflinger/9.5.3/zipflinger-9.5.3.pom": {
     "license": "The Apache Software License, Version 2.0",
-    "sha256": "ed325dc9f88a267027ff7fb4d6e41937ac88546b3f01f95cd1c30d76c559d847",
-    "url": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/9.5.2/zipflinger-9.5.2.pom"
+    "sha256": "315dfed8a6012466a23d548f862f47b5aff7a0aed4f5876c246f76dca7fa05ad",
+    "url": "https://dl.google.com/dl/android/maven2/com/android/zipflinger/9.5.3/zipflinger-9.5.3.pom"
   },
   "com/google/auto/auto-parent/6/auto-parent-6.pom": {
     "license": "Metadata of the previously qualified AGP graph",
