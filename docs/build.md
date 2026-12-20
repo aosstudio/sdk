@@ -81,6 +81,8 @@ python3 scripts/install_sdk.py --add --feed out/native-feed \
 
 The example adds packages to an existing Linux SDK. To install just the selected tools into a fresh directory, omit `--add`. Windows requires a fresh directory. Each tool installs under its own version directory. Set `externalNativeBuild.cmake.version` to `3.31.6` to select that package with AGP 9.5.3.
 
+On Linux, run `make verify NATIVE_FEED=out/native-feed SDK_TEST_OUTPUT=out/verify-jni` after building the SDK. It installs both packages with SDK Manager and builds the Java, Kotlin and CMake JNI examples twice offline. The CMake project checks the selected CMake and Ninja paths. The APK check verifies signing, the x86-64 shared library and repeatable APK bytes.
+
 ## Versioned SDK catalog
 
 Run `make catalog SDK_HOST=x86_64-linux-gnu FEED=out/catalog-gnu` with an authenticated GitHub CLI after the component repositories have published formal releases. Use a new output directory for each host and refresh. The command selects the highest AOSStudio build revision of each AGP, CMake and NDK version and checks the release size and SHA-256. Every host references the same AGP ZIP. The four base packages must match the SDK lock. Drafts, prereleases and the rolling Nightly are excluded.

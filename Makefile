@@ -42,6 +42,7 @@ verify: fetch
 	  --manager "$(INPUTS)/manager" --gradle "$(INPUTS)/gradle" \
 	  --gradle-cache "$(INPUTS)/gradle-cache" --inputs "$(INPUTS)/maven" \
 	  --project examples/built-in --external-kotlin-project examples/external \
+	  $(if $(NATIVE_FEED),--native-feed "$(NATIVE_FEED)") \
 	  $(if $(REFERENCE_SDK),--reference-sdk "$(REFERENCE_SDK)") --out "$(SDK_TEST_OUTPUT)"
 
 .PHONY: native-feed agp-feed catalog
