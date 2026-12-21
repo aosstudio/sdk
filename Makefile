@@ -52,8 +52,8 @@ native-feed agp-feed:
 
 catalog:
 	mkdir -p out/catalog-releases
-	for repo in sdk-platform build-tools cmdline-tools platform-tools ndk cmake agp; do \
-	  gh api --paginate --slurp "repos/aosstudio/$$repo/releases?per_page=100" \
-	    > "out/catalog-releases/$$repo.json" || exit 1; \
+	for repo in sdk-platform build-tools cmdline-tools platform-tools ndk cmake agp emulator; do \
+	  gh api --paginate --jq '.[] | @json' "repos/aosstudio/$$repo/releases?per_page=100" \
+	    > "out/catalog-releases/$$repo.jsonl" || exit 1; \
 	done
 	$(PYTHON) scripts/native_feed.py --out "$(or $(FEED),out/catalog)" --releases out/catalog-releases

@@ -57,7 +57,9 @@ def write_indexes(
             revision = ET.SubElement(remote, "revision")
             for key, number in zip(("major", "minor", "micro"), entry["revision"]):
                 ET.SubElement(revision, key).text = str(number)
-            ET.SubElement(remote, "display-name").text = package
+            ET.SubElement(remote, "display-name").text = (
+                "AOSStudio Emulator" if package == "emulator" else package
+            )
             archive = ET.SubElement(ET.SubElement(remote, "archives"), "archive")
             complete = ET.SubElement(archive, "complete")
             asset = (assets or feed) / entry["name"]

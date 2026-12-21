@@ -70,7 +70,7 @@ The installer adds the Maven repository under `agp/9.5.3/maven` and the [shell e
 
 ## Native packages
 
-CMake and the NDK are optional, independently versioned downloads. Obtain the ZIPs for the same SDK host and verify their published SHA-256 values. Create a local feed from one or more packages. The command checks the host, package revision and required contents. Choose a fresh output directory for each feed.
+CMake, the NDK and the Emulator are optional downloads. Obtain the ZIPs for the same SDK host and verify their published SHA-256 values. Create a local feed from one or more packages. The command checks the host, package revision and required contents. Choose a fresh output directory for each feed.
 
 ```sh
 make native-feed ARCHIVES="/path/to/aosstudio-cmake-3.31.6-x86_64-linux-gnu.zip /path/to/aosstudio-ndk-28.2.13676358-x86_64-linux-gnu.zip"
@@ -79,12 +79,14 @@ python3 scripts/install_sdk.py --add --feed out/native-feed \
   --destination "$ANDROID_HOME" 'cmake;3.31.6' 'ndk;28.2.13676358'
 ```
 
-The example adds packages to an existing Linux SDK. To install just the selected tools into a fresh directory, omit `--add`. Windows requires a fresh directory. Each tool installs under its own version directory. Set `externalNativeBuild.cmake.version` to `3.31.6` to select that package with AGP 9.5.3.
+The example adds packages to an existing Linux SDK. To install just the selected tools into a fresh directory, omit `--add`. Windows requires a fresh directory. CMake and NDK versions can coexist. AGP 9.5.3 defaults to CMake 3.22.1 when no version or `cmake.dir` is specified. Set `externalNativeBuild.cmake.version` to `3.31.6` to select that package.
+
+To include the Emulator, add its ZIP to `ARCHIVES` and pass `emulator` to the installer. All versions use the same `emulator/` directory, so include only one Emulator ZIP per feed. System images are installed separately.
 
 On Linux, run `make verify NATIVE_FEED=out/native-feed SDK_TEST_OUTPUT=out/verify-jni` after building the SDK. It installs both packages with SDK Manager and builds the Java, Kotlin and CMake JNI examples twice offline. The CMake project checks the selected CMake and Ninja paths. The APK check verifies signing, the x86-64 shared library and repeatable APK bytes.
 
 ## Versioned SDK catalog
 
-Run `make catalog SDK_HOST=x86_64-linux-gnu FEED=out/catalog-gnu` with an authenticated GitHub CLI that supports `gh api --paginate --slurp` after the component repositories have published formal releases. Use a new output directory for each host and refresh. The command selects the highest AOSStudio build revision of each AGP, CMake and NDK version and checks the release size and SHA-256. Every host references the same AGP ZIP. The four base packages must match the SDK lock. Drafts, prereleases and the rolling Nightly are excluded.
+Run `make catalog SDK_HOST=x86_64-linux-gnu FEED=out/catalog-gnu` with an authenticated GitHub CLI after the component repositories have published formal releases. Use a new output directory for each host and refresh. The command selects the highest AOSStudio build revision of each AGP, CMake and NDK version. For the Emulator it selects the newest upstream version available for the host, then the highest build revision of that version. Every host references the same AGP ZIP. The four base packages must match the SDK lock. The generator checks each archive's size and SHA-256 and excludes drafts, prereleases and the rolling Nightly.
 
 The generated repository XML files contain absolute version-tag URLs. The inventory records the selected assets and their SHA-256 digests. Keep the catalogs separate by host because the SDK XML host fields cannot distinguish Linux libc variants. Offline bundles continue to use local ZIP names and the original default package list.

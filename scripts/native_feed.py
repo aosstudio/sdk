@@ -1,7 +1,6 @@
-"""Prepare SDK Manager indexes for side-by-side AGP, CMake and NDK archives."""
+"""Prepare SDK Manager indexes for AGP, CMake, NDK and Emulator archives."""
 
 import argparse
-from itertools import chain
 import json
 from pathlib import Path
 import re
@@ -13,7 +12,7 @@ from assemble_sdk import write_indexes
 from inputs import Component, fetch_all, release
 from sdk_feed import read_indexes, sha256
 
-OPTIONAL = re.compile(r"aosstudio-(agp|cmake|ndk)-(\d+\.\d+\.\d+)-(.+)\.zip")
+OPTIONAL = re.compile(r"aosstudio-(agp|cmake|ndk|emulator)-(\d+\.\d+\.\d+)-(.+)\.zip")
 
 
 def coordinates(name: str, host: str) -> tuple[str, str] | None:
@@ -26,9 +25,16 @@ def coordinates(name: str, host: str) -> tuple[str, str] | None:
 def component_package(path: Path, host: str) -> Component:
     package = coordinates(path.name, host)
     if not package:
-        raise ValueError(f"Expected an AGP, CMake or NDK ZIP for {host}: {path.name}")
+        raise ValueError(
+            f"Expected an AGP, CMake, NDK or Emulator ZIP for {host}: {path.name}"
+        )
     tool, version = package
-    root = f"{path.stem}/" if tool == "agp" else f"{tool}-{version}/"
+    if tool == "agp":
+        root = f"{path.stem}/"
+    elif tool == "emulator":
+        root = "emulator/"
+    else:
+        root = f"{tool}-{version}/"
     with ZipFile(path) as archive:
         metadata = archive.read(root + "source.properties").decode()
         if re.findall(r"^Pkg\.Revision\s*=\s*(\S+)", metadata, re.M) != [version]:
@@ -46,22 +52,36 @@ def component_package(path: Path, host: str) -> Component:
             for name in required:
                 if not archive.getinfo(name).file_size:
                     raise ValueError(f"Empty entry in {path.name}: {name}")
-        elif tool == "cmake":
+        elif tool in ("cmake", "emulator"):
             exe = ".exe" if host.endswith("-windows") else ""
-            for name in ("cmake", "ctest", "ninja"):
-                info = archive.getinfo(f"{root}bin/{name}{exe}")
+            if tool == "emulator":
+                paths = re.findall(r"^Pkg\.Path\s*=\s*(\S+)", metadata, re.M)
+                if paths != ["emulator"]:
+                    raise ValueError(f"Incorrect package path in {path.name}")
+                arch, system, *_ = host.split("-")
+                if system == "macos":
+                    system = "darwin"
+                programs = [
+                    "emulator",
+                    "qemu-img",
+                    f"qemu/{system}-{arch}/qemu-system-aarch64-headless",
+                ]
+            else:
+                programs = ["bin/cmake", "bin/ctest", "bin/ninja"]
+                share = root + "share/cmake-" + version.rsplit(".", 1)[0]
+                archive.getinfo(f"{share}/Modules/CMake.cmake")
+            for name in programs:
+                info = archive.getinfo(f"{root}{name}{exe}")
                 if not info.file_size or (
                     not exe and not (info.external_attr >> 16) & 0o111
                 ):
                     raise ValueError(f"Missing executable in {path.name}: {name}")
-            share = root + "share/cmake-" + version.rsplit(".", 1)[0]
-            archive.getinfo(f"{share}/Modules/CMake.cmake")
         else:
             archive.getinfo(root + "build/cmake/android.toolchain.cmake")
     return Component(
         name=path.name,
         url=path.resolve().as_uri(),
-        package=f"{tool};{version}",
+        package="emulator" if tool == "emulator" else f"{tool};{version}",
         revision=list(map(int, version.split("."))),
         sha256=sha256(path),
     )
@@ -90,11 +110,10 @@ def catalog(output: Path, releases: Path, cache: Path) -> None:
     lock = release()
     components = lock["components"]
     base = {role: entry for role, entry in components.items() if "package" in entry}
-    selected: dict[str, Component] = {}
-    builds: dict[str, int] = {}
-    for repo in (*base, "ndk", "cmake", "agp"):
-        pages = json.loads((releases / f"{repo}.json").read_bytes())
-        for item in chain.from_iterable(pages):
+    candidates: dict[str, tuple[tuple[int, ...], Component]] = {}
+    for repo in (*base, "ndk", "cmake", "agp", "emulator"):
+        records = (releases / f"{repo}.jsonl").read_bytes().splitlines()
+        for item in map(json.loads, records):
             tag = item["tag_name"]
             version = re.fullmatch(r"v([0-9][A-Za-z0-9.+_-]*)-([1-9]\d*)", tag)
             if not version or item["draft"] or item["prerelease"]:
@@ -120,12 +139,20 @@ def catalog(output: Path, releases: Path, cache: Path) -> None:
                     or size <= 0
                 ):
                     raise ValueError(f"Invalid release asset: {name}")
-                revision = int(version[2])
-                if revision > builds.get(name, 0):
-                    builds[name] = revision
-                    selected[name] = Component(
-                        name=name, url=url, sha256=digest[7:], size=size
+                key = name
+                priority: tuple[int, ...] = (int(version[2]),)
+                if repo == "emulator":
+                    # All Emulator versions install into the same SDK directory.
+                    key = "emulator"
+                    priority = (*map(int, version[1].split(".")), *priority)
+                if key not in candidates or priority > candidates[key][0]:
+                    candidates[key] = (
+                        priority,
+                        Component(name=name, url=url, sha256=digest[7:], size=size),
                     )
+    if "emulator" not in candidates:
+        raise ValueError(f"Missing tagged Emulator for {lock['host']}")
+    selected = {entry["name"]: entry for _, entry in candidates.values()}
     for entry in base.values():
         name = entry["name"]
         if name not in selected or selected[name]["sha256"] != entry["sha256"]:
