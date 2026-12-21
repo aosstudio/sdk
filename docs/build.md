@@ -85,6 +85,6 @@ On Linux, run `make verify NATIVE_FEED=out/native-feed SDK_TEST_OUTPUT=out/verif
 
 ## Versioned SDK catalog
 
-Run `make catalog SDK_HOST=x86_64-linux-gnu FEED=out/catalog-gnu` with an authenticated GitHub CLI after the component repositories have published formal releases. Use a new output directory for each host and refresh. The command selects the highest AOSStudio build revision of each AGP, CMake and NDK version and checks the release size and SHA-256. Every host references the same AGP ZIP. The four base packages must match the SDK lock. Drafts, prereleases and the rolling Nightly are excluded.
+Run `make catalog SDK_HOST=x86_64-linux-gnu FEED=out/catalog-gnu` with an authenticated GitHub CLI that supports `gh api --paginate --slurp` after the component repositories have published formal releases. Use a new output directory for each host and refresh. The command selects the highest AOSStudio build revision of each AGP, CMake and NDK version and checks the release size and SHA-256. Every host references the same AGP ZIP. The four base packages must match the SDK lock. Drafts, prereleases and the rolling Nightly are excluded.
 
 The generated repository XML files contain absolute version-tag URLs. The inventory records the selected assets and their SHA-256 digests. Keep the catalogs separate by host because the SDK XML host fields cannot distinguish Linux libc variants. Offline bundles continue to use local ZIP names and the original default package list.
