@@ -8,7 +8,9 @@ Android is a trademark of Google LLC.
 
 ## Use AOSStudio AGP with Gradle
 
-For command-line builds, [install the AGP package](docs/build.md#android-gradle-plugin) matching your project. Set `ANDROID_HOME` to your SDK directory, run the command for your shell, then use your project's usual Gradle wrapper.
+Set `ANDROID_HOME` to your SDK directory. Install the AGP version your project uses with AOSStudio SDK Manager or the [offline installer](docs/build.md#android-gradle-plugin). For example, for AGP 9.5.3, run `sdkmanager --install "agp;9.5.3"`. This also installs the Gradle integration scripts.
+
+For command-line builds, run the command for your shell, then use your project's usual Gradle wrapper.
 
 | Shell | Command |
 | --- | --- |

@@ -7,7 +7,7 @@ import re
 import shutil
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 from assemble_sdk import XSI, write_indexes
 from inputs import Component, fetch_all, release
@@ -88,6 +88,31 @@ def component_package(path: Path, host: str) -> Component:
     )
 
 
+def add_gradle_scripts(output: Path, components: dict[str, Component]) -> None:
+    if not any(
+        entry.get("package", "").startswith("agp;") for entry in components.values()
+    ):
+        return
+    root = Path(__file__).resolve().parents[1]
+    revision = 1
+    asset = output / f"aosstudio-gradle-{revision}.zip"
+    with ZipFile(asset, "w") as archive:
+        for name in ("agp.init.gradle", "env.sh", "env.cmd", "env.ps1", "LICENSE"):
+            path = root / name if name == "LICENSE" else root / "aosstudio" / name
+            info = ZipInfo(f"aosstudio/{name}")
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, path.read_bytes())
+    components["aosstudio"] = Component(
+        name=asset.name,
+        package="aosstudio",
+        revision=[revision],
+        url=f"https://github.com/aosstudio/sdk/releases/download/latest/{asset.name}",
+        size=asset.stat().st_size,
+        sha256=sha256(asset),
+    )
+
+
 def local_feed(output: Path, archives: list[Path]) -> None:
     lock = release()
     components = lock["components"]
@@ -102,6 +127,7 @@ def local_feed(output: Path, archives: list[Path]) -> None:
         shutil.copyfile(archive, target)
         if sha256(target) != entry["sha256"]:
             raise ValueError(f"Archive changed during staging: {archive}")
+    add_gradle_scripts(output, components)
     write_indexes(output, lock)
     read_indexes(output, list(components), host=lock["host"])
 
@@ -186,6 +212,9 @@ def catalog(output: Path, releases: Path, cache: Path) -> None:
         if coordinates(name, lock["host"]):
             entry = component_package(cache / name, lock["host"])
             components[entry["package"]] = entry
+    add_gradle_scripts(output, components)
+    if scripts := components.get("aosstudio"):
+        selected[scripts["name"]] = scripts
     urls = {name: entry["url"] for name, entry in selected.items()}
     write_indexes(output, lock, assets=cache, urls=urls)
     write_addons(output, lock["host"])

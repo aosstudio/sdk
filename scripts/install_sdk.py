@@ -235,14 +235,9 @@ def install(
             if root.find(f"localPackage[@path='{package}']") is None:
                 raise ValueError(f"SDK Manager did not install {package}")
         if any(package.startswith("agp;") for package in packages):
-            # Stage the shell entry points in the same transaction as AGP.
-            scripts = sdk / "aosstudio"
-            scripts.mkdir(exist_ok=True)
-            validate_directory(scripts)
             for name in ("agp.init.gradle", "env.sh", "env.cmd", "env.ps1"):
-                target = scripts / name
-                target.unlink(missing_ok=True)
-                shutil.copyfile(ROOT / "aosstudio" / name, target)
+                if not (sdk / "aosstudio" / name).is_file():
+                    raise ValueError(f"Missing AGP integration script: {name}")
         if add_packages:
             rename_directory(sdk, destination, exchange=True)
         elif repair_backup is None:

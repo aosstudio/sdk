@@ -25,6 +25,7 @@ def write_indexes(
 ) -> None:
     ET.register_namespace("xsi", XSI)
     host_os, host_arch = repository_host(lock["host"])
+    scripts = lock["components"].get("aosstudio")
     for schema in (3, 4):
         namespace = (
             f"http://schemas.android.com/sdk/android/repo/repository2/{schema:02}"
@@ -57,12 +58,18 @@ def write_indexes(
             revision = ET.SubElement(remote, "revision")
             for key, number in zip(("major", "minor", "micro"), entry["revision"]):
                 ET.SubElement(revision, key).text = str(number)
-            ET.SubElement(remote, "display-name").text = (
-                "AOSStudio Emulator" if package == "emulator" else package
-            )
+            ET.SubElement(remote, "display-name").text = {
+                "emulator": "AOSStudio Emulator",
+                "aosstudio": "AOSStudio Gradle integration",
+            }.get(package, package)
+            if package.startswith("agp;") and scripts:
+                deps = ET.SubElement(remote, "dependencies")
+                dependency = ET.SubElement(deps, "dependency", path="aosstudio")
+                minimum = ET.SubElement(dependency, "min-revision")
+                ET.SubElement(minimum, "major").text = str(scripts["revision"][0])
             archive = ET.SubElement(ET.SubElement(remote, "archives"), "archive")
             complete = ET.SubElement(archive, "complete")
-            asset = (assets or feed) / entry["name"]
+            asset = (feed if package == "aosstudio" else assets or feed) / entry["name"]
             ET.SubElement(complete, "size").text = str(asset.stat().st_size)
             with asset.open("rb") as stream:
                 digest = hashlib.file_digest(stream, "sha1").hexdigest()
@@ -70,7 +77,9 @@ def write_indexes(
             ET.SubElement(complete, "url").text = (
                 asset.name if urls is None else urls[asset.name]
             )
-            if not package.startswith(("platforms;", "agp;")):
+            if package != "aosstudio" and not package.startswith(
+                ("platforms;", "agp;")
+            ):
                 ET.SubElement(archive, "host-os").text = host_os
                 # SDK Manager reports the physical ARM CPU under Rosetta.
                 # The installer enforces the Intel target via the archive filename.

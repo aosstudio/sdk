@@ -57,7 +57,9 @@ The comparison records both SDK configurations, APK SHA-256 digests, ZIP entry d
 
 ## Android Gradle Plugin
 
-The [AGP Maven ZIP](https://github.com/aosstudio/agp/releases) is shared by all hosts. Verify the published SHA-256 and pass the original ZIP to the feed generator. For example, to add AGP 9.5.3 to an existing SDK on Linux or macOS, run the following commands.
+Each `agp;<version>` package depends on the host-independent `aosstudio` package. SDK Manager installs the shell scripts and Gradle init script under `$ANDROID_HOME/aosstudio`. To add them to an SDK that already has AGP, run `sdkmanager --install "aosstudio"`.
+
+For offline installation, the [AGP Maven ZIP](https://github.com/aosstudio/agp/releases) is shared by all hosts. Verify the published SHA-256 and pass the original ZIP to the feed generator. For example, to add AGP 9.5.3 to an existing SDK on Linux or macOS, run the following commands.
 
 ```sh
 make agp-feed ARCHIVES="/path/to/aosstudio-agp-9.5.3-maven.zip"
@@ -93,4 +95,6 @@ The generated repository XML files contain absolute version-tag URLs. The invent
 
 Each host catalog includes `addons_list-7.xml`. It points to the AVD repository's `latest` release for `sys-img2-5-x86_64.xml` on x86_64 hosts or `sys-img2-5-arm64-v8a.xml` on AArch64 hosts. Publish both image indexes before distributing the SDK catalogs. Each image index references a versioned ZIP.
 
-After publishing the AVD indexes, run **Publish catalog** on `main` to refresh all hosts from one set of release listings. GitHub Release assets share a flat namespace, so each XML filename on the existing SDK `latest` release has a host prefix, for example `x86_64-linux-gnu-repository2-4.xml`. The client must map its standard filenames to these assets. The workflow generates all hosts before uploading changes, preserves the tag, release notes and other assets, and checks the uploaded SHA-256 digests. If an upload fails, rerun the workflow to finish the remaining updates.
+After publishing the AVD indexes, run **Publish catalog** on `main` to refresh all hosts from one set of release listings. GitHub Release assets share a flat namespace, so each XML filename on the existing SDK `latest` release has a host prefix, for example `x86_64-linux-gnu-repository2-4.xml`. The client must map its standard filenames to these assets. The workflow generates all hosts before uploading changes, preserves the tag, release notes and other assets, and checks the uploaded SHA-256 digests.
+
+All hosts must produce the same `aosstudio-gradle-<revision>.zip`. The workflow uploads and verifies this small SDK-owned archive before updating the XML files. Increase the revision in `add_gradle_scripts` when its contents change. Existing revisions cannot be overwritten and remain available to clients with cached indexes. If an upload fails, rerun the workflow to finish the remaining updates.
