@@ -9,15 +9,15 @@ make build
 make build SDK_HOST=x86_64-macos
 ```
 
-The default target matches the current machine. `SDK_HOST` selects `x86_64-linux-gnu`, `x86_64-linux-musl`, `aarch64-linux-gnu`, `aarch64-linux-musl`, `aarch64-macos`, `x86_64-macos`, `x86_64-windows`, or `aarch64-windows` for cross-assembly. The command fetches four locked SDK ZIPs, verifies their SHA-256 digests and writes `out/dist/aosstudio-sdk-37.0-<host>.tar.gz`. Each bundle has its own SDK Manager indexes and selects the corresponding native tools. The archive uses fixed timestamps, ownership and modes, while the component ZIPs retain their published bytes. Nightly publishes the same filenames. [Release lock](../locks/release.json)
+The default target matches the current machine. `SDK_HOST` selects `x86_64-linux-gnu`, `x86_64-linux-musl`, `aarch64-linux-gnu`, `aarch64-linux-musl`, `aarch64-macos`, `x86_64-macos`, `x86_64-windows`, or `aarch64-windows` for cross-assembly. The command fetches four locked SDK ZIPs, verifies their SHA-256 digests and writes `out/dist/aosstudio-sdk-37.0-<host>.tar.gz`. Each bundle has its own SDK Manager indexes and selects the corresponding native tools. The archive uses fixed timestamps, ownership and modes, while the component ZIPs retain their published bytes. [Release lock](../locks/release.json)
 
 For offline assembly, put the four ZIPs matching the release lock in `out/release-inputs/` or pass `INPUTS=/path/to/inputs` to Make.
 
-In the GitHub Build workflow, select the target ABIs or choose **Build all supported targets**. The default is Linux x86-64 glibc. Assembly runs on Debian for every target. The workflow also verifies the selected Linux x86-64 glibc, macOS and Windows bundles on matching hosts. Builds on the default branch publish only the selected bundles to Nightly.
+In the GitHub Build workflow, select the target ABIs or choose **Build all supported targets**. The default is Linux x86-64 glibc. Assembly runs on Debian for every target. The workflow also verifies the selected Linux x86-64 glibc, macOS and Windows bundles on matching hosts. Download the selected bundles from the workflow run’s **Artifacts** section. The separate **Publish catalog** workflow updates the XML indexes on Nightly.
 
 ## Install
 
-Choose the bundle and AOSStudio JDK that match your operating system and architecture, and your libc on Linux. Check the downloaded bundle against the SHA-256 digest shown by GitHub Releases, then extract it and the JDK. The installer checks each package against the size and checksum in its SDK Manager index.
+Choose the bundle and AOSStudio JDK that match your operating system and architecture, and your libc on Linux. For a bundle downloaded from Actions, check its SHA-256 against the artifact digest for that run. Extract the bundle and the JDK. The installer checks each package against the size and checksum in its SDK Manager index.
 
 ```sh
 bundle=/path/to/extracted-bundle
@@ -43,7 +43,7 @@ make verify
 
 Run verification with Python and a JDK matching the bundle's architecture. CI runs the full APK verification on Debian x86-64 glibc and on both macOS architectures using the Xcode 27.2 runner. Intel verification on Apple Silicon uses Rosetta. The Intel bundle's archive names and checksums identify its components for the installer. Its index omits SDK Manager's CPU filter so the Intel JDK can install the bundle under Rosetta. Verification fetches the locked AOSStudio JDK, AGP, Gradle and Maven dependencies. It installs the bundle into a fresh SDK, checks that a corrupt archive leaves the installed SDK intact, and exercises repair and rollback. It runs ADB and Fastboot version checks, then builds the Java, built-in Kotlin and external Kotlin samples twice offline and checks APK identity, v2 signing and pairwise reproducibility. The manifest and logs are under `out/verification`.
 
-Pass `SDK_BUNDLE=/path/to/downloaded-bundle.tar.gz` to verify a published bundle. Check its GitHub Release digest before verification. Choose a new `SDK_TEST_OUTPUT` directory for each run.
+Pass `SDK_BUNDLE=/path/to/downloaded-bundle.tar.gz` to verify an existing bundle. Choose a new `SDK_TEST_OUTPUT` directory for each run.
 
 ### Compare with an installed Google SDK
 

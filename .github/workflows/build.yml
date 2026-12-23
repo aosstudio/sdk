@@ -57,7 +57,6 @@ jobs:
     outputs:
       hosts: ${{ steps.select.outputs.hosts }}
       native: ${{ steps.select.outputs.native }}
-      count: ${{ steps.select.outputs.count }}
     steps:
       - name: Select SDK targets
         id: select
@@ -85,7 +84,7 @@ jobs:
           ]
           JSON
           )
-          printf 'hosts=%s\nnative=%s\ncount=%s\n' "$hosts" "$native" "$(jq length <<<"$hosts")" >> "$GITHUB_OUTPUT"
+          printf 'hosts=%s\nnative=%s\n' "$hosts" "$native" >> "$GITHUB_OUTPUT"
 
   assemble:
     name: Assemble ${{ matrix.host }} SDK
@@ -234,39 +233,3 @@ jobs:
           [[ $asset == *-"$SDK_TARGET".tar.gz ]]
           test -s "out/dist/$asset"
           make verify SDK_HOST="$SDK_TARGET" SDK_BUNDLE="out/dist/$asset" PYTHON="$python_cmd"
-
-  publish:
-    needs: [plan, assemble, verify, verify-native]
-    if: ${{ !cancelled() && !failure() && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: write
-    concurrency:
-      group: nightly-release
-    steps:
-      - name: Download SDK bundles
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: aosstudio-sdk-*.tar.gz
-          path: out/dist
-          merge-multiple: true
-
-      - name: Prepare Nightly assets
-        id: nightly
-        env:
-          ASSET_COUNT: ${{ needs.plan.outputs.count }}
-        run: |
-          shopt -s nullglob
-          assets=(out/dist/aosstudio-sdk-*.tar.gz)
-          test "${#assets[@]}" -eq "$ASSET_COUNT"
-          for asset in "${assets[@]}"; do
-            test -s "$asset"
-          done
-          printf '%s\n' 'assets<<EOF' "${assets[@]}" EOF >> "$GITHUB_OUTPUT"
-
-      - name: Publish Nightly release
-        uses: aosstudio/build-common/actions/publish-nightly@4cfb827d910ae04fe88219c04544671c4f4bf7cb
-        env:
-          GH_TOKEN: ${{ github.token }}
-        with:
-          assets: ${{ steps.nightly.outputs.assets }}
