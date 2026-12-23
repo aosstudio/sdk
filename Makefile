@@ -45,15 +45,17 @@ verify: fetch
 	  $(if $(NATIVE_FEED),--native-feed "$(NATIVE_FEED)") \
 	  $(if $(REFERENCE_SDK),--reference-sdk "$(REFERENCE_SDK)") --out "$(SDK_TEST_OUTPUT)"
 
-.PHONY: native-feed agp-feed catalog
+.PHONY: native-feed agp-feed catalog catalog-releases
 
 native-feed agp-feed:
 	$(PYTHON) scripts/native_feed.py --out "$(or $(FEED),out/$@)" --archives $(ARCHIVES)
 
-catalog:
+catalog-releases:
 	mkdir -p out/catalog-releases
 	for repo in sdk-platform build-tools cmdline-tools platform-tools ndk cmake agp emulator; do \
 	  gh api --paginate --jq '.[] | @json' "repos/aosstudio/$$repo/releases?per_page=100" \
 	    > "out/catalog-releases/$$repo.jsonl" || exit 1; \
 	done
+
+catalog: catalog-releases
 	$(PYTHON) scripts/native_feed.py --out "$(or $(FEED),out/catalog)" --releases out/catalog-releases

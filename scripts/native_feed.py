@@ -6,11 +6,12 @@ from pathlib import Path
 import re
 import shutil
 from tempfile import TemporaryDirectory
+from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
-from assemble_sdk import write_indexes
+from assemble_sdk import XSI, write_indexes
 from inputs import Component, fetch_all, release
-from sdk_feed import read_indexes, sha256
+from sdk_feed import ADDONS_LIST, read_indexes, sha256
 
 OPTIONAL = re.compile(r"aosstudio-(agp|cmake|ndk|emulator)-(\d+\.\d+\.\d+)-(.+)\.zip")
 
@@ -105,6 +106,27 @@ def local_feed(output: Path, archives: list[Path]) -> None:
     read_indexes(output, list(components), host=lock["host"])
 
 
+def write_addons(output: Path, host: str) -> None:
+    abi = {"x86_64": "x86_64", "aarch64": "arm64-v8a"}[host.split("-")[0]]
+    ET.register_namespace("xsi", XSI)
+    namespace = "http://schemas.android.com/sdk/android/addons-list/7"
+    ET.register_namespace("a", namespace)
+    addons = ET.Element(f"{{{namespace}}}sdk-addons-list")
+    site = ET.SubElement(
+        addons,
+        "site",
+        {f"{{{XSI}}}type": "a:sysImgSiteType"},
+    )
+    ET.SubElement(
+        site, "url"
+    ).text = f"https://github.com/aosstudio/avd/releases/download/latest/sys-img2-5-{abi}.xml"
+    ET.SubElement(site, "displayName").text = "AOSStudio system images"
+    ET.indent(addons)
+    ET.ElementTree(addons).write(
+        output / ADDONS_LIST, encoding="utf-8", xml_declaration=True
+    )
+
+
 def catalog(output: Path, releases: Path, cache: Path) -> None:
     """Select the newest tagged build of each supported package for one host."""
     lock = release()
@@ -166,6 +188,7 @@ def catalog(output: Path, releases: Path, cache: Path) -> None:
             components[entry["package"]] = entry
     urls = {name: entry["url"] for name, entry in selected.items()}
     write_indexes(output, lock, assets=cache, urls=urls)
+    write_addons(output, lock["host"])
     (output / "inventory.json").write_text(
         json.dumps(selected, indent=2, sort_keys=True) + "\n"
     )
