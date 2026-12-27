@@ -23,8 +23,8 @@
     },
     "build-tools": {
       "name": "aosstudio-build-tools-36.0.0-x86_64-linux-gnu.zip",
-      "url": "https://github.com/aosstudio/build-tools/releases/download/v36.0.0-1/aosstudio-build-tools-36.0.0-x86_64-linux-gnu.zip",
-      "sha256": "4d3083812cb4ef3ad87fc28e2c4d3fd2ee0dff3dcaf59faf3e2cc67050a7633a",
+      "url": "https://github.com/aosstudio/build-tools/releases/download/v36.0.0-2/aosstudio-build-tools-36.0.0-x86_64-linux-gnu.zip",
+      "sha256": "090fb3f50baeefcc0b3b2d88216c65bc669533d18c027b4015fdcbd23675308e",
       "package": "build-tools;36.0.0",
       "revision": [
         36,
@@ -44,8 +44,8 @@
     },
     "platform-tools": {
       "name": "aosstudio-platform-tools-37.0.0-x86_64-linux-gnu.zip",
-      "url": "https://github.com/aosstudio/platform-tools/releases/download/v37.0.0-1/aosstudio-platform-tools-37.0.0-x86_64-linux-gnu.zip",
-      "sha256": "4d0a512bbd6369766bf1236e477aa185c7a1bbc08dca588ecb1594b808120c62",
+      "url": "https://github.com/aosstudio/platform-tools/releases/download/v37.0.0-2/aosstudio-platform-tools-37.0.0-x86_64-linux-gnu.zip",
+      "sha256": "8191d37333b0dca73c03fb17330cd821bbac8cd91ae69b831b9c446e13e55d39",
       "package": "platform-tools",
       "revision": [
         37,
@@ -55,8 +55,8 @@
     },
     "jdk": {
       "name": "aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz",
-      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-1/aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz",
-      "sha256": "8f00f0ccd3a0d5fa5374a9de12baf199b119b0228ae1370c38ffb36f0a789333"
+      "url": "https://github.com/aosstudio/jdk/releases/download/v21.0.13.1%2B2-2/aosstudio-jdk-21.0.13.1-2-x86_64-linux-gnu.tar.gz",
+      "sha256": "205086b46005ac89fd2d815594507295a30462d88debb4f2ce3a292b6e843a8b"
     },
     "agp": {
       "name": "aosstudio-agp-9.5.3-maven.zip",
@@ -72,22 +72,22 @@
   "hosts": {
     "x86_64-linux-gnu": {},
     "x86_64-linux-musl": {
-      "build-tools": "ac0d61c88ab8a582f84c809366b8c1d76c4fee5bdd7967c19fdaf45ff5f111c6",
+      "build-tools": "86347650fbd7c56f248877e9fff8a778a9494aadf557b19756a0842b022e8c76",
       "cmdline-tools": "000c69050579fa53714a6b978c3e95d6205e596704152e938ae2ec9e52b4b996",
-      "platform-tools": "8a31e3beec3186de88ebb252c39818c8e7f0b5923ca348d1f0215ee35481088f",
-      "jdk": "648aed362b90889a60f52c9d33fbd2605d8d3eeaf931445bc3a53698aaa76f1c"
+      "platform-tools": "a9f8408b8d739d4964d6dba14976403489a34a34a2915a87e623faef49d153f2",
+      "jdk": "fdac12fdafca73c5feacdd82a8a446ac9cf821574ac25c4d79ddc0064e510f29"
     },
     "aarch64-linux-gnu": {
-      "build-tools": "2753453f4d76c758978bf6ed45f7f308fa21ab8674c124bd06787b1a0bcfed4c",
+      "build-tools": "874469a4e0b6f5f88eb236edc8c2b7e7cfa59b88917825c72a33e08905579396",
       "cmdline-tools": "5d6e9261424c70ac0629a5e138fd0577c2704317b6738a21bb5f256a669b57ba",
-      "platform-tools": "27530522f43f4361d1ac8e6467cac05eb4fb1c45c6a17c9be36fe22e4bacfdd0",
-      "jdk": "3c3ad40acfc012b0d4ca32ab8701611b3413d741f557359e0f35db6f7de31674"
+      "platform-tools": "67521c3b1ea4e08c520e00b5f5db087aac7a5a1ce58852634857905ac5fb8f36",
+      "jdk": "c9d040b3f2b552012cf581662193ff1c58bf931f9a519dae58bcb68a938a81e6"
     },
     "aarch64-linux-musl": {
-      "build-tools": "d72b23656df1f65ad3dc6c4ebc8ca47ae6d20426aed2e9005697ac55195a04dd",
+      "build-tools": "62110930a9818b6c1a2006e9b6374e964edef6649ed3c6adb130e403978177ed",
       "cmdline-tools": "6408274eea408032b8de5a4a5c261dc96150f4ffa463c30bb288d783f4c6af45",
-      "platform-tools": "4a1dddf3b7ffc0044e94962e9c0a5fa751b651d6f6e329ee0c6c6b11357cb810",
-      "jdk": "5100c0b332d43f4543383872d1bcd73fc8b0df9acfac2e50842bde85b5f90e77"
+      "platform-tools": "31f19d4a64c04c5bfcf099f31aa71c8b1a4b92fb8496507e5131c2c7c469a9db",
+      "jdk": "25a18032c1548581f81f8e453c19fe519011b8e8debfbfa55cd599881ad988cf"
     },
     "aarch64-macos": {
       "build-tools": "4913d9e0828b5a7d7f4cff0805789a6e7864ae7f37f0d8eb44b97a1c904aaaee",
