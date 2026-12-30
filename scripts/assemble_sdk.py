@@ -17,6 +17,23 @@ XSI = "http://www.w3.org/2001/XMLSchema-instance"
 GENERIC = "http://schemas.android.com/repository/android/generic/02"
 
 
+def display_name(package: str) -> str:
+    kind, _, version = package.partition(";")
+    name = {
+        "agp": "Android Gradle Plugin",
+        "aosstudio": "AOSStudio Gradle integration",
+        "build-tools": "Android SDK Build-Tools",
+        "cmake": "CMake",
+        "cmdline-tools": "Android SDK Command-line Tools",
+        "emulator": "AOSStudio Emulator",
+        "ndk": "NDK (Side by side)",
+        "platform-tools": "Android SDK Platform-Tools",
+        "platforms": "Android SDK Platform",
+    }[kind]
+    # Studio strips the version suffix to label multi-version groups.
+    return f"{name} {version.removeprefix('android-')}" if version else name
+
+
 def platform_details(details: ET.Element, asset: Path, package: str) -> list[int]:
     directory = package.removeprefix("platforms;")
     with ZipFile(asset) as archive:
@@ -74,10 +91,7 @@ def write_indexes(
             revision = ET.SubElement(remote, "revision")
             for key, number in zip(("major", "minor", "micro"), numbers):
                 ET.SubElement(revision, key).text = str(number)
-            ET.SubElement(remote, "display-name").text = {
-                "emulator": "AOSStudio Emulator",
-                "aosstudio": "AOSStudio Gradle integration",
-            }.get(package, package)
+            ET.SubElement(remote, "display-name").text = display_name(package)
             if package.startswith("agp;") and scripts:
                 deps = ET.SubElement(remote, "dependencies")
                 dependency = ET.SubElement(deps, "dependency", path="aosstudio")
