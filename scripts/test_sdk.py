@@ -72,7 +72,7 @@ def build_samples(
     (build_tools_package,) = (
         package for package in default_packages() if package.startswith("build-tools;")
     )
-    target_sdk = release()["platform"]["api_level"]
+    target_sdk = release()["series"].split(".")[0]
     state = output / "state"
     (state / "home").mkdir(parents=True)
     (state / "tmp").mkdir()
@@ -213,7 +213,7 @@ def build_samples(
                 if identity != {
                     "package": expected_package,
                     "sdkVersion": "24",
-                    "targetSdkVersion": str(target_sdk),
+                    "targetSdkVersion": target_sdk,
                 }:
                     raise ValueError(
                         f"Unexpected Android manifest for {apk}: {identity}"

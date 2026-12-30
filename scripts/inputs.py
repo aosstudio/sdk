@@ -31,16 +31,9 @@ class Component(Download, total=False):
     revision: list[int]
 
 
-class Platform(TypedDict):
-    api_level: int
-    extension_level: int
-    layoutlib_api: int
-
-
 class Release(TypedDict):
     series: str
     default_packages: list[str]
-    platform: Platform
     components: dict[str, Component]
     host: str
     hosts: dict[str, dict[str, str]]

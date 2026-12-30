@@ -6,20 +6,12 @@
     "platform-tools",
     "cmdline-tools;24.0"
   ],
-  "platform": {
-    "api_level": 37,
-    "extension_level": 22,
-    "layoutlib_api": 15
-  },
   "components": {
     "sdk-platform": {
       "name": "aosstudio-sdk-platform-37.0.zip",
-      "url": "https://github.com/aosstudio/sdk-platform/releases/download/v37.0-1/aosstudio-sdk-platform-37.0.zip",
-      "sha256": "b60e928a09126c9ebe9b3937c3e40a3b5b4d5f20d1d8cdef3e15bee8a58925a7",
-      "package": "platforms;android-37.0",
-      "revision": [
-        1
-      ]
+      "url": "https://github.com/aosstudio/sdk-platform/releases/download/v37.0-2/aosstudio-sdk-platform-37.0.zip",
+      "sha256": "3fde8ea00958d5c98dea39b8253f7e7815297177622422b55aca94a26902707b",
+      "package": "platforms;android-37.0"
     },
     "build-tools": {
       "name": "aosstudio-build-tools-36.0.0-x86_64-linux-gnu.zip",

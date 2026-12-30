@@ -1,4 +1,4 @@
-"""Prepare SDK Manager indexes for AGP, CMake, NDK and Emulator archives."""
+"""Prepare SDK Manager indexes from local archives or tagged releases."""
 
 import argparse
 import json
@@ -13,11 +13,15 @@ from assemble_sdk import XSI, write_indexes
 from inputs import Component, fetch_all, release
 from sdk_feed import ADDONS_LIST, read_indexes, sha256
 
-OPTIONAL = re.compile(r"aosstudio-(agp|cmake|ndk|emulator)-(\d+\.\d+\.\d+)-(.+)\.zip")
+HOST_PACKAGE = re.compile(
+    r"aosstudio-(agp|build-tools|cmake|ndk|emulator)-(\d+\.\d+\.\d+)-(.+)\.zip"
+)
 
 
 def coordinates(name: str, host: str) -> tuple[str, str] | None:
-    match = OPTIONAL.fullmatch(name)
+    if platform := re.fullmatch(r"aosstudio-sdk-platform-(\d+(?:\.\d+)?)\.zip", name):
+        return "sdk-platform", platform[1]
+    match = HOST_PACKAGE.fullmatch(name)
     if not match or match[3] != ("maven" if match[1] == "agp" else host):
         return None
     return match[1], match[2]
@@ -26,14 +30,19 @@ def coordinates(name: str, host: str) -> tuple[str, str] | None:
 def component_package(path: Path, host: str) -> Component:
     package = coordinates(path.name, host)
     if not package:
-        raise ValueError(
-            f"Expected an AGP, CMake, NDK or Emulator ZIP for {host}: {path.name}"
-        )
+        raise ValueError(f"Unsupported SDK archive for {host}: {path.name}")
     tool, version = package
+    if tool == "sdk-platform":
+        return Component(
+            name=path.name,
+            url=path.resolve().as_uri(),
+            package=f"platforms;android-{version}",
+            sha256=sha256(path),
+        )
     if tool == "agp":
         root = f"{path.stem}/"
-    elif tool == "emulator":
-        root = "emulator/"
+    elif tool in ("emulator", "build-tools"):
+        root = f"{tool}/"
     else:
         root = f"{tool}-{version}/"
     with ZipFile(path) as archive:
@@ -53,9 +62,11 @@ def component_package(path: Path, host: str) -> Component:
             for name in required:
                 if not archive.getinfo(name).file_size:
                     raise ValueError(f"Empty entry in {path.name}: {name}")
-        elif tool in ("cmake", "emulator"):
+        elif tool in ("cmake", "emulator", "build-tools"):
             exe = ".exe" if host.endswith("-windows") else ""
-            if tool == "emulator":
+            if tool == "build-tools":
+                programs = ["aapt2", "aidl", "zipalign"]
+            elif tool == "emulator":
                 paths = re.findall(r"^Pkg\.Path\s*=\s*(\S+)", metadata, re.M)
                 if paths != ["emulator"]:
                     raise ValueError(f"Incorrect package path in {path.name}")
@@ -158,6 +169,7 @@ def catalog(output: Path, releases: Path, cache: Path) -> None:
     lock = release()
     components = lock["components"]
     base = {role: entry for role, entry in components.items() if "package" in entry}
+    fixed = ("cmdline-tools", "platform-tools")
     candidates: dict[str, tuple[tuple[int, ...], Component]] = {}
     for repo in (*base, "ndk", "cmake", "agp", "emulator"):
         records = (releases / f"{repo}.jsonl").read_bytes().splitlines()
@@ -168,7 +180,7 @@ def catalog(output: Path, releases: Path, cache: Path) -> None:
                 continue
             for asset in item["assets"]:
                 name = asset["name"]
-                if repo in base:
+                if repo in fixed:
                     if name != base[repo]["name"]:
                         continue
                 else:
@@ -206,6 +218,9 @@ def catalog(output: Path, releases: Path, cache: Path) -> None:
         if name not in selected or selected[name]["sha256"] != entry["sha256"]:
             raise ValueError(f"Missing tagged asset matching the SDK lock: {name}")
     fetch_all([(cache / name, entry) for name, entry in selected.items()])
+    components.clear()
+    for role in fixed:
+        components[role] = base[role]
     for name in sorted(selected):
         if (cache / name).stat().st_size != selected[name]["size"]:
             raise ValueError(f"Release asset size mismatch: {name}")

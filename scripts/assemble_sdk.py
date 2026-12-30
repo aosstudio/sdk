@@ -7,6 +7,7 @@ import shutil
 import tarfile
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
+from zipfile import ZipFile
 
 from inputs import Release, package_name, release
 from sdk_feed import read_indexes, sha256
@@ -14,6 +15,25 @@ from sdk_runtime import repository_host
 
 XSI = "http://www.w3.org/2001/XMLSchema-instance"
 GENERIC = "http://schemas.android.com/repository/android/generic/02"
+
+
+def platform_details(details: ET.Element, asset: Path, package: str) -> list[int]:
+    directory = package.removeprefix("platforms;")
+    with ZipFile(asset) as archive:
+        data = archive.read(f"{directory}/source.properties").decode()
+        if not archive.getinfo(f"{directory}/android.jar").file_size:
+            raise ValueError(f"Empty android.jar in {asset.name}")
+    props = dict(line.split("=", 1) for line in data.splitlines() if "=" in line)
+    api = props["AndroidVersion.ApiLevel"]
+    if directory != f"android-{api}" or props["AndroidVersion.IsBaseSdk"] != "true":
+        raise ValueError(f"Incorrect platform metadata in {asset.name}")
+    ET.SubElement(details, "api-level").text = api
+    ET.SubElement(details, "extension-level").text = props[
+        "AndroidVersion.ExtensionLevel"
+    ]
+    ET.SubElement(details, "base-extension").text = "true"
+    ET.SubElement(details, "layoutlib", {"api": props["Layoutlib.Api"]})
+    return [int(props["Pkg.Revision"])]
 
 
 def write_indexes(
@@ -36,6 +56,7 @@ def write_indexes(
             if "package" not in entry:
                 continue
             package = entry["package"]
+            asset = (feed if package == "aosstudio" else assets or feed) / entry["name"]
             remote = ET.SubElement(root, "remotePackage", {"path": package})
             type_name = (
                 "s:platformDetailsType"
@@ -45,18 +66,13 @@ def write_indexes(
             details = ET.SubElement(
                 remote, "type-details", {f"{{{XSI}}}type": type_name}
             )
-            if package.startswith("platforms;"):
-                version = lock["platform"]
-                ET.SubElement(details, "api-level").text = str(version["api_level"])
-                ET.SubElement(details, "extension-level").text = str(
-                    version["extension_level"]
-                )
-                ET.SubElement(details, "base-extension").text = "true"
-                ET.SubElement(
-                    details, "layoutlib", {"api": str(version["layoutlib_api"])}
-                )
+            numbers = (
+                platform_details(details, asset, package)
+                if package.startswith("platforms;")
+                else entry["revision"]
+            )
             revision = ET.SubElement(remote, "revision")
-            for key, number in zip(("major", "minor", "micro"), entry["revision"]):
+            for key, number in zip(("major", "minor", "micro"), numbers):
                 ET.SubElement(revision, key).text = str(number)
             ET.SubElement(remote, "display-name").text = {
                 "emulator": "AOSStudio Emulator",
@@ -69,7 +85,6 @@ def write_indexes(
                 ET.SubElement(minimum, "major").text = str(scripts["revision"][0])
             archive = ET.SubElement(ET.SubElement(remote, "archives"), "archive")
             complete = ET.SubElement(archive, "complete")
-            asset = (feed if package == "aosstudio" else assets or feed) / entry["name"]
             ET.SubElement(complete, "size").text = str(asset.stat().st_size)
             with asset.open("rb") as stream:
                 digest = hashlib.file_digest(stream, "sha1").hexdigest()
